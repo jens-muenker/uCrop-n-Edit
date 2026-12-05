@@ -144,6 +144,12 @@ afterEvaluate {
     }
 }
 
+// The SBOM describes what consumers of the library receive. Test and lint tooling is not shipped and would
+// otherwise make the vulnerability scan fail on libraries no app ever gets.
+tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
+    includeConfigs = listOf("releaseRuntimeClasspath")
+}
+
 jacoco {
     toolVersion = libs.versions.jacoco.get()
 }
