@@ -1,0 +1,24 @@
+# PR to develop: build, unit tests, coverage gate, Trivy.
+name: PR Validation
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    uses: ./.github/workflows/reusable-android.yml
+  trivy-fs:
+    uses: ./.github/workflows/reusable-trivy-fs.yml
+  semver-gate:
+    uses: ./.github/workflows/reusable-semver-gate.yml
+    with:
+      target: develop

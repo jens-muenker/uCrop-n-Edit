@@ -1,0 +1,24 @@
+# PR to main: release gate (build, tests, coverage, version X.Y.Z).
+name: Release Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: release-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    uses: ./.github/workflows/reusable-android.yml
+  trivy-fs:
+    uses: ./.github/workflows/reusable-trivy-fs.yml
+  semver-gate:
+    uses: ./.github/workflows/reusable-semver-gate.yml
+    with:
+      target: main
