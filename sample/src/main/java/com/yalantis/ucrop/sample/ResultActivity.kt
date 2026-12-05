@@ -1,212 +1,139 @@
 package com.yalantis.ucrop.sample
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.annotation.TargetApi
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.util.Log
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
 import android.widget.Toast
-import androidx.appcompat.widget.Toolbar
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.content.FileProvider
-import com.yalantis.ucrop.view.UCropView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.util.*
 
 /**
- * Created by Oleksii Shliama (https://github.com/shliama).
+ * Shows the cropped image and can copy it into the download folder.
  */
-class ResultActivity : BaseActivity() {
+class ResultActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_result)
+        enableEdgeToEdge()
         val uri = intent.data
-        if (uri != null) {
-            try {
-                val uCropView = findViewById<UCropView>(R.id.ucrop)
-                uCropView.cropImageView.setImageUri(uri, uri)
-                uCropView.overlayView.setShowCropFrame(false)
-                uCropView.overlayView.setShowCropGrid(false)
-                uCropView.overlayView.setDimmedColor(Color.TRANSPARENT)
-            } catch (e: Exception) {
-                Log.e(TAG, "setImageUri", e)
-                Toast.makeText(this, e.message, Toast.LENGTH_LONG).show()
-            }
-        }
-        val options = BitmapFactory.Options()
-        options.inJustDecodeBounds = true
-        BitmapFactory.decodeFile(File(intent.data!!.path!!).absolutePath, options)
-        setSupportActionBar(findViewById<View>(R.id.toolbar) as Toolbar)
-        val actionBar = supportActionBar
-        if (actionBar != null) {
-            actionBar.setDisplayHomeAsUpEnabled(true)
-            actionBar.title =
-                getString(R.string.format_crop_result_d_d, options.outWidth, options.outHeight)
-        }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_result, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.menu_download) {
-            saveCroppedImage()
-        } else if (item.itemId == android.R.id.home) {
-            onBackPressed()
-        }
-        return super.onOptionsItemSelected(item)
-    }
-
-    /**
-     * Callback received when a permissions request has been completed.
-     */
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String>,
-        grantResults: IntArray
-    ) {
-        when (requestCode) {
-            REQUEST_STORAGE_WRITE_ACCESS_PERMISSION -> if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                saveCroppedImage()
-            }
-            else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        }
-    }
-
-    private fun saveCroppedImage() {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermission(
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                getString(R.string.permission_write_storage_rationale),
-                REQUEST_STORAGE_WRITE_ACCESS_PERMISSION
-            )
-        } else {
-            val imageUri = intent.data
-            if (imageUri != null && imageUri.scheme == "file") {
-                try {
-                    copyFileToDownloads(intent.data)
-                } catch (e: Exception) {
-                    Toast.makeText(this@ResultActivity, e.message, Toast.LENGTH_SHORT).show()
-                    Log.e(TAG, imageUri.toString(), e)
+        setContent {
+            MaterialTheme {
+                if (uri == null) {
+                    Text(stringResource(R.string.toast_unexpected_error), Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp))
+                } else {
+                    ResultScreen(uri, ::finish) { save(uri) }
                 }
-            } else {
-                Toast.makeText(
-                    this@ResultActivity,
-                    getString(R.string.toast_unexpected_error),
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
 
-    @Throws(Exception::class)
-    private fun copyFileToDownloads(croppedFileUri: Uri?) {
-        val downloadsDirectoryPath =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath
-        val filename = String.format(
-            "%d_%s",
-            Calendar.getInstance().timeInMillis,
-            croppedFileUri!!.lastPathSegment
-        )
-        val saveFile = File(downloadsDirectoryPath, filename)
-        val inStream = FileInputStream(
-            File(
-                croppedFileUri.path!!
-            )
-        )
-        val outStream = FileOutputStream(saveFile)
-        val inChannel = inStream.channel
-        val outChannel = outStream.channel
-        inChannel.transferTo(0, inChannel.size(), outChannel)
-        inStream.close()
-        outStream.close()
-        showNotification(saveFile)
-        Toast.makeText(this, R.string.notification_image_saved, Toast.LENGTH_SHORT).show()
-        finish()
+    private fun save(uri: Uri) {
+        if (uri.scheme != "file") {
+            Toast.makeText(this, R.string.toast_unexpected_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            copyToDownloads(File(requireNotNull(uri.path)))
+            Toast.makeText(this, R.string.notification_image_saved, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Log.e(TAG, uri.toString(), e)
+            Toast.makeText(this, e.message, Toast.LENGTH_SHORT).show()
+        }
     }
 
-    @SuppressLint("QueryPermissionsNeeded")
-    private fun showNotification(file: File) {
-        val intent = Intent(Intent.ACTION_VIEW)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val fileUri = FileProvider.getUriForFile(
-            this,
-            getString(R.string.file_provider_authorities),
-            file
-        )
-        intent.setDataAndType(fileUri, "image/*")
-        val resInfoList = packageManager.queryIntentActivities(
-            intent,
-            PackageManager.MATCH_DEFAULT_ONLY
-        )
-        for (info in resInfoList) {
-            grantUriPermission(
-                info.activityInfo.packageName,
-                fileUri,
-                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-        }
-        val notificationBuilder: NotificationCompat.Builder
-        val notificationManager = this
-            .getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        notificationBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            notificationManager.createNotificationChannel(createChannel())
-            NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun copyToDownloads(source: File) {
+        val name = "${System.currentTimeMillis()}_${source.name}"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values =
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, name)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+            val target = checkNotNull(contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)) { "Cannot create download entry" }
+            contentResolver.openOutputStream(target)?.use { out -> source.inputStream().use { it.copyTo(out) } }
         } else {
-            NotificationCompat.Builder(this)
+            val directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            source.copyTo(File(directory, name), overwrite = true)
         }
-        notificationBuilder
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_image_saved_click_to_preview))
-            .setTicker(getString(R.string.notification_image_saved))
-            .setSmallIcon(R.drawable.ic_done)
-            .setOngoing(false)
-            .setContentIntent(PendingIntent.getActivity(this, 0, intent,
-                PendingIntent.FLAG_IMMUTABLE))
-            .setAutoCancel(true)
-        notificationManager.notify(DOWNLOAD_NOTIFICATION_ID_DONE, notificationBuilder.build())
-    }
-
-    @TargetApi(Build.VERSION_CODES.O)
-    fun createChannel(): NotificationChannel {
-        val importance = NotificationManager.IMPORTANCE_LOW
-        val channel = NotificationChannel(CHANNEL_ID, getString(R.string.channel_name), importance)
-        channel.description = getString(R.string.channel_description)
-        channel.enableLights(true)
-        channel.lightColor = Color.YELLOW
-        return channel
     }
 
     companion object {
         private const val TAG = "ResultActivity"
-        private const val CHANNEL_ID = "3000"
-        private const val DOWNLOAD_NOTIFICATION_ID_DONE = 911
+
+        /**
+         * Opens the result view.
+         *
+         * @param context context for starting
+         * @param uri file of the cropped image
+         */
         @JvmStatic
-        fun startWithUri(context: Context, uri: Uri) {
-            val intent = Intent(context, ResultActivity::class.java)
-            intent.data = uri
-            context.startActivity(intent)
+        fun startWithUri(
+            context: Context,
+            uri: Uri,
+        ) {
+            context.startActivity(Intent(context, ResultActivity::class.java).apply { data = uri })
+        }
+    }
+}
+
+@Composable
+private fun ResultScreen(
+    uri: Uri,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bitmap = remember(uri) { uri.path?.let { BitmapFactory.decodeFile(File(it).absolutePath) } }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) onSave() }
+    val needsPermission =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onBack) { Text(stringResource(R.string.label_cancel)) }
+            Text(
+                bitmap?.let { stringResource(R.string.format_crop_result_d_d, it.width, it.height) } ?: stringResource(R.string.description_cropped_image),
+                Modifier.weight(1f),
+            )
+            TextButton({ if (needsPermission) permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) else onSave() }) {
+                Text(stringResource(R.string.menu_download))
+            }
+        }
+        bitmap?.let {
+            Image(it.asImageBitmap(), stringResource(R.string.description_cropped_image), Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
         }
     }
 }

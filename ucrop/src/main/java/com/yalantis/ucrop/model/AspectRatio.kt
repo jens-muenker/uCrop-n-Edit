@@ -6,18 +6,18 @@ import android.os.Parcelable
 /**
  * Created by Oleksii Shliama [https://github.com/shliama] on 6/24/16.
  */
-class AspectRatio : Parcelable {
-    val aspectRatioTitle: String?
-    val aspectRatioX: Float
-    val aspectRatioY: Float
+public class AspectRatio : Parcelable {
+    public val aspectRatioTitle: String?
+    public val aspectRatioX: Float
+    public val aspectRatioY: Float
 
-    constructor(aspectRatioTitle: String?, aspectRatioX: Float, aspectRatioY: Float) {
+    public constructor(aspectRatioTitle: String?, aspectRatioX: Float, aspectRatioY: Float) {
         this.aspectRatioTitle = aspectRatioTitle
         this.aspectRatioX = aspectRatioX
         this.aspectRatioY = aspectRatioY
     }
 
-    constructor(`in`: Parcel) {
+    public constructor(`in`: Parcel) {
         aspectRatioTitle = `in`.readString()
         aspectRatioX = `in`.readFloat()
         aspectRatioY = `in`.readFloat()
@@ -33,7 +33,7 @@ class AspectRatio : Parcelable {
         return 0
     }
 
-    companion object CREATOR : Parcelable.Creator<AspectRatio> {
+    public companion object CREATOR : Parcelable.Creator<AspectRatio> {
         override fun createFromParcel(parcel: Parcel): AspectRatio {
             return AspectRatio(parcel)
         }

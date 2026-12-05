@@ -1,13 +1,18 @@
 package com.yalantis.ucrop.model
 
-import android.graphics.RectF
+import com.yalantis.ucrop.geometry.FRect
 
 /**
- * Created by Oleksii Shliama [https://github.com/shliama] on 6/21/16.
+ * State of frame and image at the moment of cropping.
+ *
+ * @property cropRect crop frame in screen coordinates
+ * @property currentImageRect bounding rectangle of the (rotated) image in the same coordinates
+ * @property currentScale scale of the image on screen
+ * @property currentAngle rotation angle of the image in degrees
  */
-class ImageState(
-    val cropRect: RectF,
-    val currentImageRect: RectF,
+internal class ImageState(
+    val cropRect: FRect,
+    val currentImageRect: FRect,
     val currentScale: Float,
-    val currentAngle: Float
+    val currentAngle: Float,
 )
