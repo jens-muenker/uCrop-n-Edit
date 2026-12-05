@@ -1,0 +1,171 @@
+# Changelog
+
+All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## [5.0.0] - unreleased
+
+### Changed (breaking)
+- The UI is completely rebuilt with Jetpack Compose. The view classes `UCropView`, `OverlayView`, `CropImageView`, `GestureCropImageView`, `TransformImageView`, `HorizontalProgressWheelView`, `AspectRatioTextView` and `ControlLayout` and all XML layouts are removed.
+- `UCropActivity` is now a `ComponentActivity` (previously `AppCompatActivity`). AppCompat is no longer needed. The activity is declared in the library manifest, apps no longer have to declare it themselves.
+- The minimum SDK is API 23 (previously 21) because current AndroidX and Compose versions require it. The build uses Java 21, AGP 9.5 and Gradle 9.9.
+- The native variant is discontinued. Only the non-native variant remains, on the branches `main` and `develop`.
+- Helper classes (`BitmapLoadUtils`, `FileUtils`, `EglUtils`, `CubicEasing`, `ImageHeaderParser`, `BitmapLoadTask`, `BitmapCropTask`) are no longer public. The freestyle crop mode no longer has a "pass through" mode.
+- The resources `ucrop_color_*`, `ucrop_default_*` and the styles/attributes of the views are removed. Colors and sizes are set via `UCrop.Options`.
+
+### Fixed
+- The easing curves `easeOut` and `easeInOut` had been ported incorrectly and ran linearly or distorted.
+- With a maximum result size set, the image was not downscaled correctly.
+- Cropping with sharpness lost brightness, contrast and saturation, and the filtered result ignored format and quality (always JPEG 100). Filters are now applied before saving.
+- HTTP errors while loading internet images are reported.
+
+### Added
+- Sharpness filter without RenderScript (pure Kotlin), TalkBack actions for the wheels.
+- Unit tests with more than 80 % line coverage, CI with GitHub Actions, Trivy and Renovate.
+
+## Earlier versions
+
+Entries up to 4.1.1 come from the README.
+
+## [4.1.1-non-native]
+- added wrapper controls color: https://github.com/jens-muenker/uCrop-n-Edit/issues/35
+- fixed https://github.com/jens-muenker/uCrop-n-Edit/issues/37
+- updated dependencies and gradle
+
+## [4.1.1]
+- added wrapper controls color: https://github.com/jens-muenker/uCrop-n-Edit/issues/35
+- updated dependencies and gradle
+
+## [4.1.0-non-native]
+- fixed https://github.com/jens-muenker/uCrop-n-Edit/issues/32
+- refactored code
+- updated dependencies and gradle
+
+## [4.1.0]
+- fixed https://github.com/jens-muenker/uCrop-n-Edit/issues/32
+- refactored code
+- updated dependencies and gradle
+
+## [4.0.4-non-native]
+- improved support for edge-to-edge displays (thanks to [MankinChung](https://github.com/MankinChung) https://github.com/jens-muenker/uCrop-n-Edit/pull/28)
+- updated dependencies and gradle
+
+## [4.0.4]
+- improved support for edge-to-edge displays (thanks to [MankinChung](https://github.com/MankinChung) https://github.com/jens-muenker/uCrop-n-Edit/pull/28)
+- updated dependencies and gradle
+
+## [4.0.3-non-native]
+- add support for edge-to-edge displays
+- fixed #24
+
+## [4.0.3]
+- add support for edge-to-edge displays
+- fixed #24
+
+## [4.0.2-non-native]
+- fixed #20 and #21
+- fixed an Android API error
+
+## [4.0.2]
+- fixed #20 and #21
+- fixed an Android API error
+
+## [4.0.1-non-native]
+- fixed a file size bug (https://github.com/Yalantis/uCrop/pull/926)
+
+## [4.0.0-non-native]
+- replaced native libraries with Kotlin implementations
+- added support for webp (and possibly other [Android-supported image formats](https://developer.android.com/media/platform/supported-formats#image-formats), but I have not tested it yet)
+- migrated AsyncTask to Kotlin Coroutines
+- updated deprecated code to modern APIs
+
+## [3.0.9]
+- updated `compileSdk` and `targetSdk` to Android API level 35 (Android 15)
+- recompiled native libraries to support 16kB page sizes for improved compatibility and performance - [Learn more](https://developer.android.com/guide/practices/page-sizes#ndk-build_1)
+- modified ProGuard rules to reduce APK sizes (https://github.com/jens-muenker/uCrop-n-Edit/issues/16)
+
+## [3.0.8]
+
+- set sourceCompatibility and targetCompatibility to Java 17 as requested by the community (see issue #14)
+- updated libpng and libjpeg (used by CImg) to their latest versions 
+
+## [3.0.7]
+
+- added bundle proguard rules in AAR (https://github.com/Yalantis/uCrop/pull/881)
+- updated CImg to 3.4.0
+- set minSdkVersion to 21
+- removed support for armeabi
+- updated dependencies and gradle
+
+## [3.0.6]
+
+- removed onActivityResult (https://github.com/jens-muenker/uCrop-n-Edit/issues/6)
+- updated dependencies and gradle (https://github.com/jens-muenker/uCrop-n-Edit/issues/3)
+- set sourceCompatibility and targetCompatibility to java version 21
+
+## [3.0.5]
+
+- added support for destination uri as a content provider uri (https://github.com/Yalantis/uCrop/pull/886)
+- updated dependencies and gradle
+
+## [3.0.4]
+
+- updated dependencies
+- added Vietnamese localization (https://github.com/Yalantis/uCrop/pull/845)
+- updated French localization (https://github.com/Yalantis/uCrop/pull/838)
+- updated Italian localization (https://github.com/Yalantis/uCrop/pull/878)
+- updated German localization
+
+## [3.0.3]
+
+- transleted sample to kotlin
+- added option to set titlebar text gravity and size (https://github.com/Yalantis/uCrop/pull/856)
+
+## [3.0.2]
+
+- downgraded gradle to 7.4 (Because jitpack.io does not support higher versions at the moment)
+
+## [3.0.1]
+
+- updated to newest gradle version
+- added option to pass an extra-bundle to the intent. This will be passed back after the cropping.
+
+**3.0.0** - Based on <a href="https://github.com/krokyze/uCrop-n-Edit">uCrop'n'Edit</a> 2.2.8 and <a href="https://github.com/Yalantis/uCrop">uCrop</a> 2.2.8:
+
+- updated to newest gradle version
+- updated libarys to newest versions
+- added an AcivityResultLauncher for UCrop
+- fixed a bug mentioned in the <a href="https://github.com/Yalantis/uCrop">uCrop</a> pull requests (https://github.com/Yalantis/uCrop/pull/809)
+
+# License
+
+This software is licensed under the Apache License, Version 2.0. See the <a href="https://www.apache.org/licenses/LICENSE-2.0">LICENSE</a> file for details.
+
+    Copyright 2024, Jens Münker
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+For <a href="https://github.com/Yalantis/uCrop">uCrop</a>:
+
+    Copyright 2017, Yalantis
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
