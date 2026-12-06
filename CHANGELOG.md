@@ -12,6 +12,9 @@ All changes of this project are listed in this file. The format follows [Keep a 
 - Helper classes (`BitmapLoadUtils`, `FileUtils`, `EglUtils`, `CubicEasing`, `ImageHeaderParser`, `BitmapLoadTask`, `BitmapCropTask`) are no longer public. The freestyle crop mode no longer has a "pass through" mode.
 - The resources `ucrop_color_*`, `ucrop_default_*` and the styles/attributes of the views are removed. Colors and sizes are set via `UCrop.Options`.
 
+### Changed
+- The control panel follows Material 3 Expressive: the selected tab gets a pill-shaped indicator with spring animations, the tab bar and the wheel area are taller so the selected icon and label are no longer cramped, and the panel has larger rounded corners (#50).
+
 ### Fixed
 - The easing curves `easeOut` and `easeInOut` had been ported incorrectly and ran linearly or distorted.
 - With a maximum result size set, the image was not downscaled correctly.
