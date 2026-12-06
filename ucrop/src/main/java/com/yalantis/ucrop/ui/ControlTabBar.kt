@@ -115,6 +115,7 @@ internal fun ControlTabBar(
             Column(
                 Modifier
                     .widthIn(min = 72.dp)
+                    .padding(horizontal = TAB_HORIZONTAL_PADDING)
                     .heightIn(min = 48.dp)
                     .semantics(mergeDescendants = true) {
                         role = Role.Tab
@@ -153,6 +154,7 @@ internal fun ControlTabBar(
 private val TAB_BAR_HEIGHT = 96.dp
 private val INDICATOR_WIDTH = 64.dp
 private val INDICATOR_HEIGHT = 32.dp
+private val TAB_HORIZONTAL_PADDING = 4.dp
 private val LABEL_GAP = 4.dp
 private const val INDICATOR_ALPHA = 0.16f
 
