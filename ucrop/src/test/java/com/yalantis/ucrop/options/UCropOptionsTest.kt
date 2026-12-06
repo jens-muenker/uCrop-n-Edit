@@ -72,6 +72,13 @@ class UCropOptionsTest {
     }
 
     @Test
+    fun `keeping the GIF animation is opt in`() {
+        assertFalse(UCropOptions.fromBundle(Bundle()).keepGifAnimation)
+        val bundle = Bundle().apply { putBoolean(UCrop.Options.EXTRA_KEEP_GIF_ANIMATION, true) }
+        assertTrue(UCropOptions.fromBundle(bundle).keepGifAnimation)
+    }
+
+    @Test
     fun `maximum size needs width and height`() {
         val options = UCropOptions.fromBundle(Bundle().apply { putInt(UCrop.EXTRA_MAX_SIZE_X, 300) })
         assertEquals(0, options.maxResultWidth)

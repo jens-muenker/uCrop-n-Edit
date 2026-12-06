@@ -37,6 +37,12 @@
 
 ## Feature options
 
+#### Animated GIF:
+
+    options.setKeepGifAnimation(true/false)  
+
+Disabled by default. When enabled, crop, rotation, maximum size and filters are applied to every frame of an animated GIF, and the result is a GIF regardless of the compression format and quality. The preview shows the first frame. Files above 32 MB are rejected.
+
 ####  Brightness-Feature:
 
     options.setBrightnessEnabled(true/false)  

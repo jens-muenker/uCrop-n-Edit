@@ -28,6 +28,7 @@ enum class TitleGravity(
  * @property quality quality from 0 to 100
  * @property hideBottomControls hide the bottom bar
  * @property freestyle frame can be dragged freely
+ * @property keepGifAnimation animated GIFs stay animated
  * @property brightness brightness can be adjusted
  * @property contrast contrast can be adjusted
  * @property saturation saturation can be adjusted
@@ -46,6 +47,7 @@ data class SampleSettings(
     val quality: Int = 90,
     val hideBottomControls: Boolean = false,
     val freestyle: Boolean = false,
+    val keepGifAnimation: Boolean = true,
     val brightness: Boolean = true,
     val contrast: Boolean = true,
     val saturation: Boolean = true,

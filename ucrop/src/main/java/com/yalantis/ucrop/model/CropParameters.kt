@@ -15,6 +15,7 @@ import com.yalantis.ucrop.filter.FilterState
  * @property outputUri destination of the result
  * @property exifInfo orientation data of the source
  * @property filters brightness, contrast, saturation and sharpness
+ * @property keepGifAnimation animated GIFs are saved as animated GIF, ignoring format and quality
  */
 internal class CropParameters(
     val maxResultImageSizeX: Int,
@@ -25,4 +26,5 @@ internal class CropParameters(
     val outputUri: Uri,
     val exifInfo: ExifInfo,
     val filters: FilterState,
+    val keepGifAnimation: Boolean = false,
 )

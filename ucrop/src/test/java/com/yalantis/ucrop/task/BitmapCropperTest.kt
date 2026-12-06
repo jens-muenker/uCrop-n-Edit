@@ -3,10 +3,14 @@ package com.yalantis.ucrop.task
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.yalantis.ucrop.filter.FilterState
 import com.yalantis.ucrop.geometry.FRect
+import com.yalantis.ucrop.gif.GifDecoder
+import com.yalantis.ucrop.gif.GifFrame
+import com.yalantis.ucrop.gif.gifFixture
 import com.yalantis.ucrop.model.CropParameters
 import com.yalantis.ucrop.model.ExifInfo
 import com.yalantis.ucrop.model.ImageState
@@ -47,7 +51,8 @@ class BitmapCropperTest {
         filters: FilterState = FilterState(),
         maxX: Int = 0,
         maxY: Int = 0,
-    ) = CropParameters(maxX, maxY, format, 90, input, output, ExifInfo(0, 0, 1), filters)
+        keepGif: Boolean = false,
+    ) = CropParameters(maxX, maxY, format, 90, input, output, ExifInfo(0, 0, 1), filters, keepGif)
 
     private fun state(
         crop: FRect,
@@ -147,6 +152,89 @@ class BitmapCropperTest {
             cropper.crop(bitmap, state(FRect(0f, 0f, 400f, 200f)), parameters(input, output("b.jpg"), filters = FilterState(brightness = 20f)))
             assertTrue(File(folder.root, "a.jpg").length() > 0)
             assertTrue(File(folder.root, "b.jpg").length() > 0)
+        }
+
+    /** The 40x20 animation of the fixtures as a file, with its first frame as display bitmap. */
+    private fun gifSource(name: String = "moving.gif"): Pair<Bitmap, Uri> {
+        val file = folder.newFile(name)
+        file.writeBytes(gifFixture(name))
+        return BitmapFactory.decodeFile(file.path) to Uri.fromFile(file)
+    }
+
+    private val gifImage = FRect(0f, 0f, 40f, 20f)
+
+    private fun frames(uri: Uri): List<GifFrame> {
+        val decoder = GifDecoder(File(uri.path!!).readBytes())
+        return generateSequence { decoder.nextFrame() }.toList()
+    }
+
+    @Test
+    fun `an animated GIF keeps its frames and delays when cropped`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val out = output("result.gif")
+            val result = cropper.crop(bitmap, state(FRect(0f, 0f, 20f, 20f), gifImage), parameters(input, out, keepGif = true))
+            val frames = frames(out)
+            assertEquals(20 to 20, result.width to result.height)
+            assertEquals(listOf(10, 20, 30), frames.map { it.delayCentiseconds })
+            // The red square is in the first frame, the green one in the second.
+            assertEquals(Color.RED, frames[0].pixels[10 * 20 + 5])
+            assertEquals(Color.GREEN, frames[1].pixels[10 * 20 + 15])
+            assertEquals(Color.WHITE, frames[2].pixels[10 * 20 + 5])
+            assertTrue(!bitmap.isRecycled)
+        }
+
+    @Test
+    fun `rotation, maximum size and filters apply to every frame`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val out = output("rotated.gif")
+            val filters = FilterState(brightness = 20f, sharpness = 1f)
+            val rotated = FRect(0f, 0f, 20f, 40f)
+            val result = cropper.crop(bitmap, state(rotated, rotated, angle = 90f), parameters(input, out, filters = filters, maxX = 10, maxY = 20, keepGif = true))
+            val frames = frames(out)
+            assertEquals(3, frames.size)
+            assertTrue(result.width <= 10 && result.height <= 20)
+            assertTrue(frames.all { it.width == result.width && it.height == result.height })
+        }
+
+    @Test
+    fun `an in place crop of a GIF overwrites the working copy`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            cropper.crop(bitmap, state(FRect(0f, 0f, 20f, 20f), gifImage), parameters(input, input, keepGif = true))
+            assertEquals(20, frames(input).first().width)
+        }
+
+    @Test
+    fun `without the option a GIF is saved in the configured format`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val out = output()
+            cropper.crop(bitmap, state(FRect(0f, 0f, 20f, 20f), gifImage), parameters(input, out))
+            assertTrue(!GifDecoder.isGif(File(out.path!!).readBytes()))
+        }
+
+    @Test
+    fun `single frame GIFs and other images ignore the option`() =
+        runTest {
+            val (still, stillInput) = gifSource("noise.gif")
+            val first = output("still.jpg")
+            cropper.crop(still, state(FRect(0f, 0f, 64f, 64f), FRect(0f, 0f, 128f, 128f)), parameters(stillInput, first, keepGif = true))
+            assertTrue(!GifDecoder.isGif(File(first.path!!).readBytes()))
+            val (bitmap, input) = source()
+            val second = output("photo.jpg")
+            cropper.crop(bitmap, state(FRect(100f, 50f, 300f, 150f)), parameters(input, second, keepGif = true))
+            assertEquals(200 to 100, dimensions(second))
+        }
+
+    @Test
+    fun `filtering the whole image leaves the display bitmap intact`() =
+        runTest {
+            val (_, input) = source()
+            val immutable = BitmapFactory.decodeFile(input.path)
+            cropper.crop(immutable, state(FRect(0f, 0f, 400f, 200f)), parameters(input, output(), filters = FilterState(brightness = 20f)))
+            assertTrue(!immutable.isRecycled)
         }
 
     @Test

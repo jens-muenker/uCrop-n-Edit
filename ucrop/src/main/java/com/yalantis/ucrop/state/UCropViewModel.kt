@@ -274,6 +274,7 @@ internal class UCropViewModel(
                 image.outputUri,
                 image.exifInfo,
                 _state.value.filters,
+                options.keepGifAnimation,
             )
         val state = e.toImageState()
         val aspect = e.targetAspectRatio

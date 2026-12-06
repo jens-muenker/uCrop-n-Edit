@@ -530,6 +530,19 @@ public class UCrop private constructor(
             optionBundle.putBoolean(EXTRA_SHARPNESS, enabled)
         }
 
+        /**
+         * Keeps animated GIFs animated: crop, rotation, maximum size and filters are applied to every frame.
+         *
+         * The result is then a GIF whatever [setCompressionFormat] and [setCompressionQuality] say, so the
+         * destination should be named accordingly. Other sources, including GIFs with a single frame, are
+         * saved as configured. The preview shows the first frame.
+         *
+         * @param keep `true` to keep the animation (disabled by default)
+         */
+        public fun setKeepGifAnimation(keep: Boolean) {
+            optionBundle.putBoolean(EXTRA_KEEP_GIF_ANIMATION, keep)
+        }
+
         public companion object {
             public const val EXTRA_COMPRESSION_FORMAT_NAME: String = "$EXTRA_PREFIX.CompressionFormatName"
             public const val EXTRA_COMPRESSION_QUALITY: String = "$EXTRA_PREFIX.CompressionQuality"
@@ -570,6 +583,9 @@ public class UCrop private constructor(
             public const val EXTRA_CONTRAST: String = "$EXTRA_PREFIX.Contrast"
             public const val EXTRA_SATURATION: String = "$EXTRA_PREFIX.Saturation"
             public const val EXTRA_SHARPNESS: String = "$EXTRA_PREFIX.Sharpness"
+
+            /** Key of [setKeepGifAnimation]. */
+            public const val EXTRA_KEEP_GIF_ANIMATION: String = "$EXTRA_PREFIX.KeepGifAnimation"
         }
     }
 

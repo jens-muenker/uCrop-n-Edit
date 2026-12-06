@@ -79,6 +79,7 @@ fun SampleScreen(
         Section(stringResource(R.string.label_ui)) {
             Check(stringResource(R.string.label_hide_bottom_ui_controls), settings.hideBottomControls) { onSettingsChange(settings.copy(hideBottomControls = it)) }
             Check(stringResource(R.string.label_freestyle_crop), settings.freestyle) { onSettingsChange(settings.copy(freestyle = it)) }
+            Check(stringResource(R.string.label_keep_gif_animation), settings.keepGifAnimation) { onSettingsChange(settings.copy(keepGifAnimation = it)) }
             Check(stringResource(R.string.label_brightness), settings.brightness) { onSettingsChange(settings.copy(brightness = it)) }
             Check(stringResource(R.string.label_contrast), settings.contrast) { onSettingsChange(settings.copy(contrast = it)) }
             Check(stringResource(R.string.label_saturation), settings.saturation) { onSettingsChange(settings.copy(saturation = it)) }

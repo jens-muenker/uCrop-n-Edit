@@ -106,7 +106,7 @@ class SampleActivity :
             Intent(Intent.ACTION_GET_CONTENT)
                 .setType("image/*")
                 .addCategory(Intent.CATEGORY_OPENABLE)
-                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/jpeg", "image/png", "image/webp"))
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/jpeg", "image/png", "image/webp", GIF_MIME_TYPE))
         pickLauncher.launch(Intent.createChooser(intent, getString(R.string.label_select_picture)))
     }
 
@@ -124,7 +124,13 @@ class SampleActivity :
     }
 
     private fun startCrop(uri: Uri) {
-        val extension = if (settings.format == android.graphics.Bitmap.CompressFormat.PNG) ".png" else ".jpg"
+        // With the animation kept, a GIF stays a GIF, so the destination is named accordingly.
+        val extension =
+            when {
+                settings.keepGifAnimation && contentResolver.getType(uri) == GIF_MIME_TYPE -> ".gif"
+                settings.format == android.graphics.Bitmap.CompressFormat.PNG -> ".png"
+                else -> ".jpg"
+            }
         val destination = Uri.fromFile(File(cacheDir, SAMPLE_CROPPED_IMAGE_NAME + extension))
         val uCrop = advancedConfig(basisConfig(UCrop.of(uri, destination)))
         if (BuildConfig.RequestMode == REQUEST_SELECT_PICTURE_FOR_FRAGMENT) {
@@ -162,6 +168,7 @@ class SampleActivity :
         options.setCompressionQuality(settings.quality)
         options.setHideBottomControls(settings.hideBottomControls)
         options.setFreeStyleCropEnabled(settings.freestyle)
+        options.setKeepGifAnimation(settings.keepGifAnimation)
         options.setBrightnessEnabled(settings.brightness)
         options.setContrastEnabled(settings.contrast)
         options.setSaturationEnabled(settings.saturation)
@@ -210,6 +217,9 @@ class SampleActivity :
         private const val TAG = "SampleActivity"
         private const val REQUEST_SELECT_PICTURE_FOR_FRAGMENT = 2
         private const val SAMPLE_CROPPED_IMAGE_NAME = "SampleCropImage"
+
+        /** MIME type of GIF images. */
+        private const val GIF_MIME_TYPE = "image/gif"
         private const val MIN_SIZE_PIXELS = 800
         private const val MAX_SIZE_PIXELS = 2400
     }
