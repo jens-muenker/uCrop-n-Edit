@@ -24,6 +24,7 @@ All changes of this project are listed in this file. The format follows [Keep a 
 - HTTP errors while loading internet images are reported.
 
 ### Added
+- `UCrop.Options.setTabBarColor(Int)` and `setTabIconColor(Int)` set the background of the tab bar and the icons of the unselected tabs (#50).
 - `UCrop.Options.setRotationEnabled(false)` hides the rotate tab and disables the rotation gesture (#45).
 - Wheel, 90 degree button, reset button and gesture of the rotation can be switched off individually; zooming can be switched off with `setScaleEnabled(false)`, `setScaleGestureEnabled(false)` and `setDoubleTapZoomEnabled(false)`.
 - Sharpness filter without RenderScript (pure Kotlin), TalkBack actions for the wheels.

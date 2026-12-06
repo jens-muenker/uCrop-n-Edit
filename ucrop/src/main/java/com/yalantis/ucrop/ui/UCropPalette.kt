@@ -21,7 +21,7 @@ import com.yalantis.ucrop.options.UCropOptions
  * @property panel background of the area above the tab bar
  * @property onPanel wheel lines and inactive aspect ratios on the panel
  * @property tabBar background of the tab bar
- * @property tabInactive icons of the unselected tabs
+ * @property tabInactive icons of the unselected tabs; derived from the tab bar color unless set
  * @property active selected elements, wheel middle line and progress indicator
  */
 internal data class UCropPalette(
@@ -40,6 +40,8 @@ internal data class UCropPalette(
         private val DarkText = Color(0xFFE6E8EE)
         private val LightActive = Color(0xFFFF6300)
         private val DarkActive = Color(0xFFFF8A3D)
+        private val MutedOnLight = Color(0xFF5B6475)
+        private val MutedOnDark = Color(0xFFB3BECE)
         private const val LIGHT_SURFACE_LUMINANCE = 0.5f
 
         private val light =
@@ -51,7 +53,7 @@ internal data class UCropPalette(
                 panel = Color.White,
                 onPanel = LightText,
                 tabBar = LightText,
-                tabInactive = Color(0xFFB3BECE),
+                tabInactive = MutedOnDark,
                 active = LightActive,
             )
 
@@ -81,6 +83,7 @@ internal data class UCropPalette(
             val base = if (dark) this.dark else light
             val toolbar = options.toolbarColor?.let(::Color) ?: base.toolbar
             val panel = options.wrapperControlsColor?.let(::Color) ?: base.panel
+            val tabBar = options.tabBarColor?.let(::Color) ?: base.tabBar
             return base.copy(
                 toolbar = toolbar,
                 onToolbar = options.toolbarWidgetColor?.let(::Color) ?: contentOn(toolbar, base.onToolbar),
@@ -88,9 +91,23 @@ internal data class UCropPalette(
                 logo = options.logoColor?.let(::Color) ?: base.logo,
                 panel = panel,
                 onPanel = contentOn(panel, base.onPanel),
+                tabBar = tabBar,
+                tabInactive = options.tabIconColor?.let(::Color) ?: inactiveOn(options, tabBar, base),
                 active = options.activeControlsColor?.let(::Color) ?: base.active,
             )
         }
+
+        /** Muted icon color for a custom tab bar color; the theme default is kept when the bar is not customized. */
+        private fun inactiveOn(
+            options: UCropOptions,
+            tabBar: Color,
+            base: UCropPalette,
+        ): Color =
+            when {
+                options.tabBarColor == null -> base.tabInactive
+                tabBar.luminance() >= LIGHT_SURFACE_LUMINANCE -> MutedOnLight
+                else -> MutedOnDark
+            }
 
         /** Keeps [default] while it contrasts with [surface]; otherwise picks black or light text. */
         private fun contentOn(
