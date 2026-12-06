@@ -14,8 +14,10 @@ All changes of this project are listed in this file. The format follows [Keep a 
 
 ### Changed
 - The control panel follows Material 3 Expressive: the selected tab gets a pill-shaped indicator with spring animations, the tab bar and the wheel area are taller so the selected icon and label are no longer cramped, and the panel has larger rounded corners (#50).
+- The UI follows the system dark mode. Colors that are not set through `UCrop.Options` use light or dark defaults; explicitly set colors apply to both themes. Text and icons on custom surfaces are chosen for contrast. See `docs/Theming.md` (#50).
 
 ### Fixed
+- The tab bar now extends behind the navigation bar instead of leaving a gap below it (#50).
 - The easing curves `easeOut` and `easeInOut` had been ported incorrectly and ran linearly or distorted.
 - With a maximum result size set, the image was not downscaled correctly.
 - Cropping with sharpness lost brightness, contrast and saturation, and the filtered result ignored format and quality (always JPEG 100). Filters are now applied before saving.

@@ -1,5 +1,6 @@
 package com.yalantis.ucrop
 
+import android.content.res.Configuration
 import android.graphics.Bitmap.CompressFormat
 import android.graphics.Color
 import android.os.Bundle
@@ -9,10 +10,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.IntDef
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.UCropViewModel
 import com.yalantis.ucrop.state.UCropViewModelFactory
+import com.yalantis.ucrop.ui.UCropPalette
 import com.yalantis.ucrop.ui.UCropScreen
 
 /**
@@ -34,9 +37,11 @@ public class UCropActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         options = UCropOptions.fromBundle(intent.extras ?: Bundle())
         super.onCreate(savedInstanceState)
-        val toolbarIsDark = ColorUtils.calculateLuminance(options.toolbarColor) < DARK_LUMINANCE
         enableEdgeToEdge(
-            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { toolbarIsDark },
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { resources ->
+                val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+                ColorUtils.calculateLuminance(UCropPalette.resolve(options, night).toolbar.toArgb()) < DARK_LUMINANCE
+            },
             SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContent {

@@ -93,8 +93,9 @@ Single parts can be switched off on their own (all enabled by default). Without 
 
 ## Color palette
 
+Without any option the UI follows the system light/dark theme. Colors set here are used in both themes. Full guide: [docs/Theming.md](docs/Theming.md).
+
     options.setToolbarColor(Int);  
-    options.setStatusBarColor(Int);  
     options.setToolbarWidgetColor(Int);  
     options.setRootViewBackgroundColor(Int);  
     options.setActiveControlsWidgetColor(Int);  
