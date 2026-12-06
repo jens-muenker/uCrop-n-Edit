@@ -72,6 +72,28 @@ class UCropOptionsTest {
     }
 
     @Test
+    fun `rotation can be disabled through the public options`() {
+        assertTrue(UCropOptions.fromBundle(Bundle()).rotationEnabled)
+        val bundle = Bundle().apply { putBoolean(UCrop.Options.EXTRA_ROTATION, false) }
+        assertFalse(UCropOptions.fromBundle(bundle).rotationEnabled)
+    }
+
+    @Test
+    fun `every rotation and zoom control can be switched off`() {
+        val public = UCrop.Options()
+        public.setRotationWheelEnabled(false)
+        public.setRotationQuarterTurnButtonEnabled(false)
+        public.setRotationResetButtonEnabled(false)
+        public.setRotationGestureEnabled(false)
+        public.setScaleEnabled(false)
+        public.setScaleGestureEnabled(false)
+        public.setDoubleTapZoomEnabled(false)
+        val options = UCropOptions.fromBundle(public.optionBundle)
+        assertFalse(options.rotationWheelEnabled || options.quarterTurnButtonEnabled || options.rotationResetButtonEnabled)
+        assertFalse(options.rotationGestureAllowed || options.scaleEnabled || options.scaleGestureAllowed || options.doubleTapZoomEnabled)
+    }
+
+    @Test
     fun `maximum size needs width and height`() {
         val options = UCropOptions.fromBundle(Bundle().apply { putInt(UCrop.EXTRA_MAX_SIZE_X, 300) })
         assertEquals(0, options.maxResultWidth)

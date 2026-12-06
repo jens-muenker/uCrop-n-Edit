@@ -37,6 +37,27 @@
 
 ## Feature options
 
+#### Rotation-Feature:
+
+    options.setRotationEnabled(true/false)  
+
+Disabling removes the rotate tab and the rotation gesture. The orientation from EXIF is still applied.
+
+Single parts can be switched off on their own (all enabled by default). Without wheel and both buttons the rotate tab disappears.
+
+    options.setRotationWheelEnabled(true/false)  
+    options.setRotationQuarterTurnButtonEnabled(true/false)  
+    options.setRotationResetButtonEnabled(true/false)  
+    options.setRotationGestureEnabled(true/false)  
+
+#### Zoom-Feature:
+
+    options.setScaleEnabled(true/false)  
+    options.setScaleGestureEnabled(true/false)  
+    options.setDoubleTapZoomEnabled(true/false)  
+
+`setScaleEnabled(false)` removes the zoom tab, the pinch gesture and the double tap. The image is still scaled so that it fills the frame.
+
 ####  Brightness-Feature:
 
     options.setBrightnessEnabled(true/false)  

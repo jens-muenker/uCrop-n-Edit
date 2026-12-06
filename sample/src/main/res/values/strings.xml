@@ -23,6 +23,14 @@
     <string name="label_contrast" translatable="false">Contrast</string>
     <string name="label_saturation" translatable="false">Saturation</string>
     <string name="label_sharpness" translatable="false">Sharpness</string>
+    <string name="label_rotation" translatable="false">Rotation</string>
+    <string name="label_rotation_wheel" translatable="false">Rotation wheel</string>
+    <string name="label_quarter_turn_button" translatable="false">90 degree button</string>
+    <string name="label_rotation_reset" translatable="false">Rotation reset button</string>
+    <string name="label_rotation_gesture" translatable="false">Rotation gesture</string>
+    <string name="label_scale" translatable="false">Zoom</string>
+    <string name="label_scale_gesture" translatable="false">Zoom gesture</string>
+    <string name="label_double_tap_zoom" translatable="false">Double tap zoom</string>
     <string name="label_cancel" translatable="false">Cancel</string>
     <string name="label_ok" translatable="false">OK</string>
 

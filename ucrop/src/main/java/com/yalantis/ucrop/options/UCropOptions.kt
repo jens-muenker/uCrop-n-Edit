@@ -58,6 +58,14 @@ internal enum class TitleAlignment { Start, Center, End }
  * @property selectedAspectRatioIndex preselected entry of the list
  * @property maxResultWidth maximum width of the result, 0 for unlimited
  * @property maxResultHeight maximum height of the result, 0 for unlimited
+ * @property rotationEnabled the user may rotate the image, by wheel, buttons or gesture
+ * @property rotationWheelEnabled the rotate tab has a wheel
+ * @property quarterTurnButtonEnabled the rotate tab has the 90 degree button
+ * @property rotationResetButtonEnabled the rotate tab has the reset button
+ * @property rotationGestureAllowed two fingers may rotate the image
+ * @property scaleEnabled the user may zoom, by tab, gesture or double tap
+ * @property scaleGestureAllowed two fingers may zoom the image
+ * @property doubleTapZoomEnabled a double tap zooms in
  * @property brightnessEnabled brightness can be adjusted
  * @property contrastEnabled contrast can be adjusted
  * @property saturationEnabled saturation can be adjusted
@@ -102,6 +110,14 @@ internal data class UCropOptions(
     val selectedAspectRatioIndex: Int = 0,
     val maxResultWidth: Int = 0,
     val maxResultHeight: Int = 0,
+    val rotationEnabled: Boolean = true,
+    val rotationWheelEnabled: Boolean = true,
+    val quarterTurnButtonEnabled: Boolean = true,
+    val rotationResetButtonEnabled: Boolean = true,
+    val rotationGestureAllowed: Boolean = true,
+    val scaleEnabled: Boolean = true,
+    val scaleGestureAllowed: Boolean = true,
+    val doubleTapZoomEnabled: Boolean = true,
     val brightnessEnabled: Boolean = true,
     val contrastEnabled: Boolean = true,
     val saturationEnabled: Boolean = true,
@@ -225,6 +241,14 @@ internal data class UCropOptions(
                 selectedAspectRatioIndex = bundle.getInt(UCrop.Options.EXTRA_ASPECT_RATIO_SELECTED_BY_DEFAULT, 0),
                 maxResultWidth = bundle.getInt(UCrop.EXTRA_MAX_SIZE_X, 0).takeIf { it > 0 && bundle.getInt(UCrop.EXTRA_MAX_SIZE_Y, 0) > 0 } ?: 0,
                 maxResultHeight = bundle.getInt(UCrop.EXTRA_MAX_SIZE_Y, 0).takeIf { it > 0 && bundle.getInt(UCrop.EXTRA_MAX_SIZE_X, 0) > 0 } ?: 0,
+                rotationEnabled = bundle.getBoolean(UCrop.Options.EXTRA_ROTATION, true),
+                rotationWheelEnabled = bundle.getBoolean(UCrop.Options.EXTRA_ROTATION_WHEEL, true),
+                quarterTurnButtonEnabled = bundle.getBoolean(UCrop.Options.EXTRA_ROTATION_QUARTER_TURN_BUTTON, true),
+                rotationResetButtonEnabled = bundle.getBoolean(UCrop.Options.EXTRA_ROTATION_RESET_BUTTON, true),
+                rotationGestureAllowed = bundle.getBoolean(UCrop.Options.EXTRA_ROTATION_GESTURE, true),
+                scaleEnabled = bundle.getBoolean(UCrop.Options.EXTRA_SCALE, true),
+                scaleGestureAllowed = bundle.getBoolean(UCrop.Options.EXTRA_SCALE_GESTURE, true),
+                doubleTapZoomEnabled = bundle.getBoolean(UCrop.Options.EXTRA_DOUBLE_TAP_ZOOM, true),
                 brightnessEnabled = bundle.getBoolean(UCrop.Options.EXTRA_BRIGHTNESS, true),
                 contrastEnabled = bundle.getBoolean(UCrop.Options.EXTRA_CONTRAST, true),
                 saturationEnabled = bundle.getBoolean(UCrop.Options.EXTRA_SATURATION, true),

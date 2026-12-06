@@ -57,7 +57,7 @@ internal class UCropViewModel(
     private val _state =
         MutableStateFlow(
             UCropUiState(
-                tab = if (options.aspectRatioSelectable && options.showBottomControls) ControlTab.AspectRatio else ControlTab.Scale,
+                tab = initialTab(options),
                 aspectItems = aspectItems,
                 selectedAspect = initialAspectIndex.coerceIn(0, aspectItems.lastIndex.coerceAtLeast(0)),
             ),
@@ -137,7 +137,7 @@ internal class UCropViewModel(
      */
     fun onDoubleTap(position: Offset) {
         val e = engine ?: return
-        if (_state.value.isBusy) return
+        if (_state.value.isBusy || !(options.scaleEnabled && options.doubleTapZoomEnabled)) return
         val startTransform = e.transform
         val startScale = e.currentScale
         val target = e.doubleTapTargetScale()
@@ -386,8 +386,8 @@ internal class UCropViewModel(
     private fun UCropUiState.withGestureFlags(tab: ControlTab): UCropUiState {
         val gesture = options.allowedGestures.getOrElse(tab.gestureTabIndex) { 0 }
         return copy(
-            scaleGestureEnabled = UCropUiState.allowsScale(gesture),
-            rotateGestureEnabled = UCropUiState.allowsRotate(gesture),
+            scaleGestureEnabled = options.scaleEnabled && options.scaleGestureAllowed && UCropUiState.allowsScale(gesture),
+            rotateGestureEnabled = options.rotationEnabled && options.rotationGestureAllowed && UCropUiState.allowsRotate(gesture),
         )
     }
 
