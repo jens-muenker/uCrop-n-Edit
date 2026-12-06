@@ -11,9 +11,11 @@ import com.yalantis.ucrop.geometry.FRect
 import com.yalantis.ucrop.model.AspectRatio
 import com.yalantis.ucrop.model.CropParameters
 import com.yalantis.ucrop.options.UCropOptions
+import com.yalantis.ucrop.task.AnimationSource
 import com.yalantis.ucrop.task.ImageCropper
 import com.yalantis.ucrop.task.ImageSource
 import com.yalantis.ucrop.task.LoadedImage
+import com.yalantis.ucrop.task.PreviewFrame
 import com.yalantis.ucrop.util.CubicEasing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -23,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +43,7 @@ import kotlinx.coroutines.withContext
  * @property maxBitmapSize returns the largest edge length of the loaded image
  * @property defaultAspectRatios list of aspect ratios if the settings contain none
  * @property computeDispatcher dispatcher for the sharpness preview
+ * @property animationSource loads the frames of the animated preview
  */
 internal class UCropViewModel(
     private val options: UCropOptions,
@@ -48,6 +52,7 @@ internal class UCropViewModel(
     private val maxBitmapSize: () -> Int,
     private val defaultAspectRatios: List<AspectRatio>,
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val animationSource: AnimationSource = AnimationSource { _, _ -> emptyList() },
 ) : ViewModel() {
     private val aspectItems: List<AspectItem> =
         (options.aspectRatios ?: defaultAspectRatios).map { AspectItem(it.aspectRatioTitle, it.aspectRatioX, it.aspectRatioY) }
@@ -72,6 +77,8 @@ internal class UCropViewModel(
     private var viewportHeight = 0
     private var animationJob: Job? = null
     private var sharpenJob: Job? = null
+    private var animationPreviewJob: Job? = null
+    private var isPlaying = false
     private var items: List<AspectItem> = aspectItems
 
     init {
@@ -261,6 +268,7 @@ internal class UCropViewModel(
         val current = _state.value
         if (current.isBusy) return
         animationJob?.cancel()
+        animationPreviewJob?.cancel()
         e.computeWrapPlan(force = false)?.let { e.applyWrapPlan(it) }
         publish()
         _state.update { it.copy(isCropping = true) }
@@ -274,6 +282,7 @@ internal class UCropViewModel(
                 image.outputUri,
                 image.exifInfo,
                 _state.value.filters,
+                options.gif,
             )
         val state = e.toImageState()
         val aspect = e.targetAspectRatio
@@ -309,6 +318,7 @@ internal class UCropViewModel(
                     it.copy(isLoading = false, image = image.bitmap.asImageBitmap(), imageWidth = image.bitmap.width, imageHeight = image.bitmap.height)
                 }
                 publish()
+                startAnimatedPreview(image)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
@@ -359,28 +369,60 @@ internal class UCropViewModel(
         }
     }
 
+    /** Plays the animation instead of the still image, if the settings ask for it. */
+    private fun startAnimatedPreview(image: LoadedImage) {
+        val gif = options.gif
+        if (!gif.keepAnimation || !gif.previewAnimated) return
+        animationPreviewJob =
+            viewModelScope.launch {
+                val frames = animationSource.load(image, gif)
+                if (frames.size > 1) play(frames)
+            }
+    }
+
+    /** Shows the frames one after the other, and pauses while nobody observes the state. */
+    private suspend fun play(frames: List<PreviewFrame>) {
+        isPlaying = true
+        sharpenJob?.cancel()
+        var index = 0
+        while (true) {
+            _state.subscriptionCount.first { it > 0 }
+            val frame = frames[index]
+            val shown = sharpened(frame.bitmap, _state.value.filters.sharpness)
+            _state.update { it.copy(image = shown.asImageBitmap()) }
+            delay(frame.delayMillis)
+            index = (index + 1) % frames.size
+        }
+    }
+
     /** Recalculates the sharpness preview; earlier calculations are discarded (only the last value counts). */
     private fun scheduleSharpnessPreview() {
+        // A running animation sharpens every frame it shows.
+        if (isPlaying) return
         val source = loaded?.bitmap ?: return
         val amount = _state.value.filters.sharpness
         sharpenJob?.cancel()
         sharpenJob =
             viewModelScope.launch {
-                val sharpened =
-                    withContext(computeDispatcher) {
-                        if (amount == 0f) {
-                            source
-                        } else {
-                            val pixels = IntArray(source.width * source.height)
-                            source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
-                            val result = SharpnessFilter.apply(pixels, source.width, source.height, amount)
-                            Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888).also {
-                                it.setPixels(result, 0, source.width, 0, 0, source.width, source.height)
-                            }
-                        }
-                    }
-                _state.update { it.copy(image = sharpened.asImageBitmap()) }
+                val result = sharpened(source, amount)
+                _state.update { it.copy(image = result.asImageBitmap()) }
             }
+    }
+
+    /** Returns a sharpened copy, or [source] itself for an amount of 0. */
+    private suspend fun sharpened(
+        source: Bitmap,
+        amount: Float,
+    ): Bitmap {
+        if (amount == 0f) return source
+        return withContext(computeDispatcher) {
+            val pixels = IntArray(source.width * source.height)
+            source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
+            val result = SharpnessFilter.apply(pixels, source.width, source.height, amount)
+            Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888).also {
+                it.setPixels(result, 0, source.width, 0, 0, source.width, source.height)
+            }
+        }
     }
 
     private fun UCropUiState.withGestureFlags(tab: ControlTab): UCropUiState {

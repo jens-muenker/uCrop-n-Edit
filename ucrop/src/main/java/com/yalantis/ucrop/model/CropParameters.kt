@@ -3,6 +3,7 @@ package com.yalantis.ucrop.model
 import android.graphics.Bitmap.CompressFormat
 import android.net.Uri
 import com.yalantis.ucrop.filter.FilterState
+import com.yalantis.ucrop.options.GifSettings
 
 /**
  * Parameters for saving the cropped image.
@@ -15,6 +16,7 @@ import com.yalantis.ucrop.filter.FilterState
  * @property outputUri destination of the result
  * @property exifInfo orientation data of the source
  * @property filters brightness, contrast, saturation and sharpness
+ * @property gif handling of animated GIFs, which ignore format and quality when they are kept
  */
 internal class CropParameters(
     val maxResultImageSizeX: Int,
@@ -25,4 +27,5 @@ internal class CropParameters(
     val outputUri: Uri,
     val exifInfo: ExifInfo,
     val filters: FilterState,
+    val gif: GifSettings = GifSettings(),
 )

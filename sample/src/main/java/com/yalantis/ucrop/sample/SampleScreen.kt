@@ -76,6 +76,10 @@ fun SampleScreen(
             )
         }
 
+        Section(stringResource(R.string.label_gif)) {
+            GifSettingsFields(settings, onSettingsChange)
+        }
+
         Section(stringResource(R.string.label_ui)) {
             Check(stringResource(R.string.label_hide_bottom_ui_controls), settings.hideBottomControls) { onSettingsChange(settings.copy(hideBottomControls = it)) }
             Check(stringResource(R.string.label_freestyle_crop), settings.freestyle) { onSettingsChange(settings.copy(freestyle = it)) }
@@ -98,6 +102,36 @@ fun SampleScreen(
             }
         }
     }
+}
+
+/** Settings for animated GIFs. */
+@Composable
+private fun GifSettingsFields(
+    settings: SampleSettings,
+    onSettingsChange: (SampleSettings) -> Unit,
+) {
+    Check(stringResource(R.string.label_keep_gif_animation), settings.keepGifAnimation) { onSettingsChange(settings.copy(keepGifAnimation = it)) }
+    Check(stringResource(R.string.label_gif_preview), settings.gifPreview) { onSettingsChange(settings.copy(gifPreview = it)) }
+    Check(stringResource(R.string.label_gif_dithering), settings.gifDithering) { onSettingsChange(settings.copy(gifDithering = it)) }
+    Check(stringResource(R.string.label_gif_save_first_frame), settings.gifSaveFirstFrame) { onSettingsChange(settings.copy(gifSaveFirstFrame = it)) }
+    NumberField(R.string.label_gif_speed, settings.gifSpeed) { onSettingsChange(settings.copy(gifSpeed = it)) }
+    NumberField(R.string.label_gif_frame_step, settings.gifFrameStep) { onSettingsChange(settings.copy(gifFrameStep = it)) }
+    NumberField(R.string.label_gif_max_colors, settings.gifMaxColors) { onSettingsChange(settings.copy(gifMaxColors = it)) }
+    NumberField(R.string.label_gif_alpha_threshold, settings.gifAlphaThreshold) { onSettingsChange(settings.copy(gifAlphaThreshold = it)) }
+    NumberField(R.string.label_gif_loop_count, settings.gifLoopCount) { onSettingsChange(settings.copy(gifLoopCount = it)) }
+    NumberField(R.string.label_gif_max_file_mb, settings.gifMaxFileMb) { onSettingsChange(settings.copy(gifMaxFileMb = it)) }
+    NumberField(R.string.label_gif_max_megapixels, settings.gifMaxMegapixels) { onSettingsChange(settings.copy(gifMaxMegapixels = it)) }
+    NumberField(R.string.label_gif_preview_mb, settings.gifPreviewMb) { onSettingsChange(settings.copy(gifPreviewMb = it)) }
+}
+
+/** Text field for an optional number. */
+@Composable
+private fun NumberField(
+    label: Int,
+    value: String,
+    onChange: (String) -> Unit,
+) {
+    OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(stringResource(label)) }, singleLine = true)
 }
 
 @Composable

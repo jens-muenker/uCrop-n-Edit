@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import com.yalantis.ucrop.GifOversizeBehavior
 import com.yalantis.ucrop.UCrop
 import com.yalantis.ucrop.UCropActivity
+import com.yalantis.ucrop.gif.QuantizerSettings
 import com.yalantis.ucrop.model.AspectRatio
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -69,6 +71,58 @@ class UCropOptionsTest {
         assertEquals(400, options.maxResultHeight)
         assertEquals("b", options.extraBundle?.getString("a"))
         assertEquals("My title", options.toolbarTitle)
+    }
+
+    @Test
+    fun `keeping the GIF animation is opt in`() {
+        assertFalse(UCropOptions.fromBundle(Bundle()).gif.keepAnimation)
+        val bundle = Bundle().apply { putBoolean(UCrop.Options.EXTRA_KEEP_GIF_ANIMATION, true) }
+        assertTrue(UCropOptions.fromBundle(bundle).gif.keepAnimation)
+    }
+
+    @Test
+    fun `every GIF setting can be set through the public options`() {
+        assertEquals(GifSettings(), UCropOptions.fromBundle(Bundle()).gif)
+        val public = UCrop.Options()
+        public.setKeepGifAnimation(true)
+        public.setGifPreviewAnimated(true)
+        public.setGifPreviewMaxMemory(1000)
+        public.setGifMaxFileSize(2000)
+        public.setGifMaxCanvasPixels(3000)
+        public.setGifOversizeBehavior(GifOversizeBehavior.SAVE_FIRST_FRAME)
+        public.setGifDithering(true)
+        public.setGifMaxColors(16)
+        public.setGifAlphaThreshold(10)
+        public.setGifSpeed(2f)
+        public.setGifLoopCount(UCrop.Options.GIF_PLAY_ONCE)
+        public.setGifFrameStep(3)
+        val expected =
+            GifSettings(true, true, 1000, 2000, 3000, GifOversizeBehavior.SAVE_FIRST_FRAME, QuantizerSettings(16, 10, true), 2f, GifSettings.PLAY_ONCE, 3)
+        assertEquals(expected, UCropOptions.fromBundle(public.optionBundle).gif)
+    }
+
+    @Test
+    fun `GIF settings out of range are brought into range`() {
+        val public = UCrop.Options()
+        public.setGifPreviewMaxMemory(0)
+        public.setGifMaxFileSize(-1)
+        public.setGifMaxCanvasPixels(0)
+        public.setGifMaxColors(1000)
+        public.setGifAlphaThreshold(-5)
+        public.setGifSpeed(Float.NaN)
+        public.setGifLoopCount(-9)
+        public.setGifFrameStep(0)
+        val gif = GifSettings.fromBundle(public.optionBundle)
+        assertEquals(GifSettings(colors = QuantizerSettings(alphaThreshold = 0), loopCount = GifSettings.PLAY_ONCE), gif)
+    }
+
+    @Test
+    fun `only settings that change frames force re-encoding`() {
+        assertFalse(GifSettings(keepAnimation = true, colors = QuantizerSettings(dithering = true)).altersAnimation)
+        assertTrue(GifSettings(speed = 2f).altersAnimation)
+        assertTrue(GifSettings(loopCount = 0).altersAnimation)
+        assertTrue(GifSettings(frameStep = 2).altersAnimation)
+        assertTrue(GifSettings(colors = QuantizerSettings(maxColors = 8)).altersAnimation)
     }
 
     @Test

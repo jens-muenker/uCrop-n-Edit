@@ -9,6 +9,7 @@ import com.yalantis.ucrop.model.AspectRatio
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.task.BitmapCropper
 import com.yalantis.ucrop.task.BitmapLoader
+import com.yalantis.ucrop.task.GifPreviewLoader
 import com.yalantis.ucrop.util.BitmapLoadUtils
 import java.util.Locale
 
@@ -39,6 +40,7 @@ internal class UCropViewModelFactory(
             cropper = BitmapCropper(appContext),
             maxBitmapSize = { BitmapLoadUtils.calculateMaxBitmapSize(appContext) },
             defaultAspectRatios = defaultAspectRatios(appContext),
+            animationSource = GifPreviewLoader(appContext),
         ) as T
     }
 

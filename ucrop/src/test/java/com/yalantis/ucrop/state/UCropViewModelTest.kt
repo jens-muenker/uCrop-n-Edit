@@ -2,6 +2,12 @@ package com.yalantis.ucrop.state
 
 import android.graphics.Bitmap
 import android.net.Uri
+import kotlinx.coroutines.test.advanceTimeBy
+import androidx.compose.ui.graphics.asAndroidBitmap
+import com.yalantis.ucrop.options.GifSettings
+import com.yalantis.ucrop.task.PreviewFrame
+import com.yalantis.ucrop.testBitmap
+import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Offset
 import com.yalantis.ucrop.FakeImageCropper
 import com.yalantis.ucrop.FakeImageSource
@@ -158,6 +164,49 @@ class UCropViewModelTest {
         assertEquals(5f, vm.current.angle, 0.1f)
         assertTrue(vm.current.transform != before.transform)
     }
+
+    /** Two frames shown for 100 ms each. */
+    private val previewFrames = listOf(PreviewFrame(testBitmap(4, 4), 100), PreviewFrame(testBitmap(4, 4), 100))
+
+    private fun animatedViewModel(gif: GifSettings) =
+        UCropViewModel(options { it.copy(gif = gif) }, FakeImageSource(), FakeImageCropper(), { 1024 }, defaults, mainRule.dispatcher) { _, _ -> previewFrames }
+
+    @Test
+    fun `the animated preview plays while observed and stops for cropping`() =
+        runTest(mainRule.dispatcher) {
+            val vm = animatedViewModel(GifSettings(keepAnimation = true, previewAnimated = true))
+            val shown = { vm.state.value.image?.asAndroidBitmap() }
+            val observer = launch { vm.state.collect {} }
+            advanceTimeBy(50)
+            assertSame(previewFrames[0].bitmap, shown())
+            advanceTimeBy(100)
+            assertSame(previewFrames[1].bitmap, shown())
+            advanceTimeBy(100)
+            assertSame(previewFrames[0].bitmap, shown())
+            observer.cancel()
+            advanceUntilIdle()
+            val paused = shown()
+            advanceTimeBy(500)
+            assertSame(paused, shown())
+            val again = launch { vm.state.collect {} }
+            vm.onViewportChanged(400, 400)
+            vm.onWheelScroll(ControlTab.Sharpness, 400f)
+            advanceTimeBy(250)
+            assertTrue(previewFrames.none { it.bitmap === shown() })
+            vm.crop()
+            advanceUntilIdle()
+            again.cancel()
+        }
+
+    @Test
+    fun `without the option the preview stays still`() =
+        runTest(mainRule.dispatcher) {
+            val vm = animatedViewModel(GifSettings(keepAnimation = true))
+            val observer = launch { vm.state.collect {} }
+            advanceUntilIdle()
+            assertTrue(previewFrames.none { it.bitmap === vm.state.value.image?.asAndroidBitmap() })
+            observer.cancel()
+        }
 
     @Test
     fun `disabled rotation ignores the rotation gesture but keeps zooming`() {

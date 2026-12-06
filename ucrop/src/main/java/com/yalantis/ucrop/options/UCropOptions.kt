@@ -70,6 +70,7 @@ internal enum class TitleAlignment { Start, Center, End }
  * @property contrastEnabled contrast can be adjusted
  * @property saturationEnabled saturation can be adjusted
  * @property sharpnessEnabled sharpness can be adjusted
+ * @property gif handling of animated GIFs
  * @property extraBundle bundle passed through and returned with the result
  */
 internal data class UCropOptions(
@@ -122,6 +123,7 @@ internal data class UCropOptions(
     val contrastEnabled: Boolean = true,
     val saturationEnabled: Boolean = true,
     val sharpnessEnabled: Boolean = true,
+    val gif: GifSettings = GifSettings(),
     val extraBundle: Bundle? = null,
 ) {
     /**
@@ -253,6 +255,7 @@ internal data class UCropOptions(
                 contrastEnabled = bundle.getBoolean(UCrop.Options.EXTRA_CONTRAST, true),
                 saturationEnabled = bundle.getBoolean(UCrop.Options.EXTRA_SATURATION, true),
                 sharpnessEnabled = bundle.getBoolean(UCrop.Options.EXTRA_SHARPNESS, true),
+                gif = GifSettings.fromBundle(bundle),
                 extraBundle = bundle.getBundle(EXTRA_BUNDLE_KEY),
             )
         }
