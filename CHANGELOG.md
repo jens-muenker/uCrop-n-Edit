@@ -26,6 +26,7 @@ All changes of this project are listed in this file. The format follows [Keep a 
 ### Added
 - `UCrop.Options.setKeepGifAnimation(true)` crops, rotates and filters animated GIFs without losing the animation (#2).
 - Settings for animated GIFs: animated preview, size limits and behavior above them (`GifOversizeBehavior`), dithering, number of colors, alpha threshold, speed, loop count and frame step.
+- `UCrop.Options.setTabBarColor(Int)` and `setTabIconColor(Int)` set the background of the tab bar and the icons of the unselected tabs (#50).
 - `UCrop.Options.setRotationEnabled(false)` hides the rotate tab and disables the rotation gesture (#45).
 - Wheel, 90 degree button, reset button and gesture of the rotation can be switched off individually; zooming can be switched off with `setScaleEnabled(false)`, `setScaleGestureEnabled(false)` and `setDoubleTapZoomEnabled(false)`.
 - Sharpness filter without RenderScript (pure Kotlin), TalkBack actions for the wheels.

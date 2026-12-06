@@ -52,6 +52,8 @@ internal enum class TitleAlignment { Start, Center, End }
  * @property logoColor color of the placeholder logo while loading
  * @property rootBackgroundColor background color of the image area
  * @property wrapperControlsColor background color of the bottom control bar
+ * @property tabBarColor background color of the tab bar
+ * @property tabIconColor color of the icons of the unselected tabs
  * @property showBottomControls `false` if the bottom bar is hidden
  * @property fixedAspectRatio fixed aspect ratio (0 for that of the source image), `null` if the user chooses
  * @property aspectRatios selectable aspect ratios, `null` for the default list
@@ -105,6 +107,8 @@ internal data class UCropOptions(
     val logoColor: Int? = null,
     val rootBackgroundColor: Int? = null,
     val wrapperControlsColor: Int? = null,
+    val tabBarColor: Int? = null,
+    val tabIconColor: Int? = null,
     val showBottomControls: Boolean = true,
     val fixedAspectRatio: Float? = null,
     val aspectRatios: List<AspectRatio>? = null,
@@ -219,6 +223,8 @@ internal data class UCropOptions(
                 logoColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_LOGO_COLOR),
                 rootBackgroundColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_ROOT_VIEW_BACKGROUND_COLOR),
                 wrapperControlsColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_WRAPPER_CONTROLS_COLOR),
+                tabBarColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_TAB_BAR_COLOR),
+                tabIconColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_TAB_ICON_COLOR),
                 showBottomControls = !bundle.getBoolean(UCrop.Options.EXTRA_HIDE_BOTTOM_CONTROLS, false),
                 fixedAspectRatio = fixed,
                 aspectRatios = bundle.aspectRatios()?.takeIf { it.isNotEmpty() },

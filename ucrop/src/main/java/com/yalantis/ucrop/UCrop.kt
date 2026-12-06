@@ -456,12 +456,30 @@ public class UCrop private constructor(
         }
 
         /**
-         * @param color - desired background color of the wrapper controls (default is white)
+         * @param color - desired background color of the wrapper controls (default follows the light or dark theme)
          */
         public fun setWrapperControlsColor(
             @ColorInt color: Int,
         ) {
             optionBundle.putInt(EXTRA_UCROP_WRAPPER_CONTROLS_COLOR, color)
+        }
+
+        /**
+         * @param color - desired background color of the tab bar (default follows the light or dark theme)
+         */
+        public fun setTabBarColor(
+            @ColorInt color: Int,
+        ) {
+            optionBundle.putInt(EXTRA_UCROP_TAB_BAR_COLOR, color)
+        }
+
+        /**
+         * @param color - desired color of the icons of the unselected tabs (default follows the tab bar color)
+         */
+        public fun setTabIconColor(
+            @ColorInt color: Int,
+        ) {
+            optionBundle.putInt(EXTRA_UCROP_TAB_ICON_COLOR, color)
         }
 
         /**
@@ -753,6 +771,8 @@ public class UCrop private constructor(
             public const val EXTRA_ASPECT_RATIO_OPTIONS: String = "$EXTRA_PREFIX.AspectRatioOptions"
             public const val EXTRA_UCROP_ROOT_VIEW_BACKGROUND_COLOR: String =                "$EXTRA_PREFIX.UcropRootViewBackgroundColor"
             public const val EXTRA_UCROP_WRAPPER_CONTROLS_COLOR: String =                "$EXTRA_PREFIX.UcropWrapperControlsColor"
+            public const val EXTRA_UCROP_TAB_BAR_COLOR: String = "$EXTRA_PREFIX.UcropTabBarColor"
+            public const val EXTRA_UCROP_TAB_ICON_COLOR: String = "$EXTRA_PREFIX.UcropTabIconColor"
             public const val EXTRA_BRIGHTNESS: String = "$EXTRA_PREFIX.Brightness"
             public const val EXTRA_CONTRAST: String = "$EXTRA_PREFIX.Contrast"
             public const val EXTRA_SATURATION: String = "$EXTRA_PREFIX.Saturation"

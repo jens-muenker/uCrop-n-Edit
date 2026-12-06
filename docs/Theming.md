@@ -49,6 +49,8 @@ Pass resolved colors (`ContextCompat.getColor`), not resource ids. To make your 
 | `setToolbarWidgetColor(Int)` | toolbar title and icons |
 | `setActiveControlsWidgetColor(Int)` | selected tab and indicator, wheel middle line, values, progress indicator |
 | `setWrapperControlsColor(Int)` | background of the area above the tab bar |
+| `setTabBarColor(Int)` | background of the tab bar |
+| `setTabIconColor(Int)` | icons of the unselected tabs; derived from the tab bar color if not set |
 | `setRootViewBackgroundColor(Int)` | background behind the image |
 | `setLogoColor(Int)` | placeholder logo while the image loads |
 | `setDimmedLayerColor(Int)` | dimmed area around the crop frame |
@@ -61,7 +63,7 @@ Pass resolved colors (`ContextCompat.getColor`), not resource ids. To make your 
 
 - Keep at least 4.5:1 contrast between the active color and the panel color (3:1 for large text and icons). Check both themes.
 - If you set a dark `setWrapperControlsColor`, the wheel lines and buttons turn light automatically. There is no separate option for them; adjust the surface instead.
-- The tab bar and the unselected tab icons are derived from the theme only. A brand color for them is not available yet.
+- If you set `setTabBarColor` without `setTabIconColor`, the unselected icons switch to a muted dark or light tone that suits the bar. Set `setTabIconColor` to control them yourself.
 
 ## Other visual options
 

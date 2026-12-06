@@ -122,6 +122,8 @@ Without any option the UI follows the system light/dark theme. Colors set here a
     options.setRootViewBackgroundColor(Int);  
     options.setActiveControlsWidgetColor(Int);  
     options.setWrapperControlsColor(Int);  
+    options.setTabBarColor(Int);  
+    options.setTabIconColor(Int);  
 
 
 ## Aspect ratio options

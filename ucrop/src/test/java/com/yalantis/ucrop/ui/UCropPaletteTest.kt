@@ -47,4 +47,23 @@ class UCropPaletteTest {
         val custom = options.copy(toolbarWidgetColor = Color.Magenta.toArgb())
         assertEquals(Color.Magenta, UCropPalette.resolve(custom, dark = true).onToolbar)
     }
+
+    @Test
+    fun `tab bar color and icon color can be set`() {
+        val custom = options.copy(tabBarColor = Color.Blue.toArgb(), tabIconColor = Color.Yellow.toArgb())
+        val palette = UCropPalette.resolve(custom, dark = false)
+        assertEquals(Color.Blue, palette.tabBar)
+        assertEquals(Color.Yellow, palette.tabInactive)
+    }
+
+    @Test
+    fun `unselected icons follow a custom light tab bar`() {
+        val custom = options.copy(tabBarColor = Color.White.toArgb())
+        assertEquals(Color(0xFF5B6475), UCropPalette.resolve(custom, dark = true).tabInactive)
+    }
+
+    @Test
+    fun `unselected icons keep the theme default without a custom tab bar`() {
+        assertEquals(Color(0xFF9AA3B5), UCropPalette.resolve(options, dark = true).tabInactive)
+    }
 }
