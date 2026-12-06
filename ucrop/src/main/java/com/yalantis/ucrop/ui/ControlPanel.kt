@@ -2,6 +2,7 @@ package com.yalantis.ucrop.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +31,7 @@ import com.yalantis.ucrop.R
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.ControlTab
 import com.yalantis.ucrop.state.UCropUiState
+import com.yalantis.ucrop.state.visibleTabs
 import java.util.Locale
 import kotlin.math.abs
 
@@ -57,22 +60,6 @@ internal fun valueText(
     }
 
 /**
- * Returns the visible tabs for the settings.
- *
- * @param options settings
- */
-internal fun visibleTabs(options: UCropOptions): List<ControlTab> =
-    buildList {
-        if (options.aspectRatioSelectable) add(ControlTab.AspectRatio)
-        if (options.rotationEnabled) add(ControlTab.Rotate)
-        add(ControlTab.Scale)
-        if (options.brightnessEnabled) add(ControlTab.Brightness)
-        if (options.contrastEnabled) add(ControlTab.Contrast)
-        if (options.saturationEnabled) add(ControlTab.Saturation)
-        if (options.sharpnessEnabled) add(ControlTab.Sharpness)
-    }
-
-/**
  * Bottom controls: content of the selected tab (aspect ratios or wheel) above the tab bar.
  *
  * @param state visible state
@@ -90,6 +77,8 @@ internal fun ControlPanel(
     val active = Color(options.activeControlsColor)
     val wheelLine = Color(0xFF20242F)
     val tab = state.tab
+    val tabs = visibleTabs(options)
+    if (tabs.isEmpty()) return
     Column(modifier.fillMaxWidth()) {
         Box(
             Modifier
@@ -100,16 +89,35 @@ internal fun ControlPanel(
             when (tab) {
                 ControlTab.AspectRatio ->
                     AspectRatioRow(state.aspectItems, state.selectedAspect, active, Color.Black, actions.onAspectSelected)
-                ControlTab.Rotate ->
-                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                        RoundButton(R.drawable.ucrop_ic_reset, stringResource(R.string.ucrop_rotate), actions.onResetRotation)
-                        WheelWithValue(tab, state, active, wheelLine, actions, Modifier.weight(1f))
-                        RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), { actions.onRotateBy(90f) })
-                    }
+                ControlTab.Rotate -> RotateControls(state, options, active, wheelLine, actions)
                 else -> WheelWithValue(tab, state, active, wheelLine, actions, Modifier.fillMaxSize())
             }
         }
-        ControlTabBar(visibleTabs(options), tab, active, Color(0xFFB3BECE), Color(0xFF20242F), actions.onTabSelected)
+        ControlTabBar(tabs, tab, active, Color(0xFFB3BECE), Color(0xFF20242F), actions.onTabSelected)
+    }
+}
+
+/** Content of the rotate tab; every element can be switched off on its own. */
+@Composable
+private fun RotateControls(
+    state: UCropUiState,
+    options: UCropOptions,
+    active: Color,
+    line: Color,
+    actions: UCropActions,
+) {
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        if (options.rotationResetButtonEnabled) {
+            RoundButton(R.drawable.ucrop_ic_reset, stringResource(R.string.ucrop_rotate), actions.onResetRotation)
+        }
+        if (options.rotationWheelEnabled) {
+            WheelWithValue(ControlTab.Rotate, state, active, line, actions, Modifier.weight(1f))
+        } else {
+            Text(valueText(ControlTab.Rotate, state), Modifier.weight(1f), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
+        if (options.quarterTurnButtonEnabled) {
+            RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), { actions.onRotateBy(90f) })
+        }
     }
 }
 

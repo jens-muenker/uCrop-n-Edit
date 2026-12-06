@@ -169,6 +169,25 @@ class UCropViewModelTest {
     }
 
     @Test
+    fun `gestures can be switched off individually`() {
+        val vm = loaded(options { it.copy(scaleGestureAllowed = false, rotationGestureAllowed = false, doubleTapZoomEnabled = false) })
+        val before = vm.current
+        vm.onTransform(Offset(200f, 200f), Offset.Zero, 1.5f, 5f)
+        vm.onDoubleTap(Offset(200f, 200f))
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(before.scale, vm.current.scale, 1e-4f)
+        assertEquals(0f, vm.current.angle, 1e-4f)
+    }
+
+    @Test
+    fun `without zoom the screen starts in another tab and ignores zooming`() {
+        val vm = loaded(options { it.copy(fixedAspectRatio = 1f, scaleEnabled = false) })
+        assertEquals(ControlTab.Rotate, vm.current.tab)
+        assertFalse(vm.current.scaleGestureEnabled)
+        assertEquals(ControlTab.Scale, initialTab(options { it.copy(scaleEnabled = false, showBottomControls = false) }))
+    }
+
+    @Test
     fun `locked gestures are ignored`() {
         val vm = loaded(options(gestures = listOf(UCropActivity.NONE, UCropActivity.NONE, UCropActivity.NONE)))
         val scale = vm.current.scale

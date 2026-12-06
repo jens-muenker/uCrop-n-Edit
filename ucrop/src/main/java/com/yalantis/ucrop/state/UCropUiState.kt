@@ -26,6 +26,36 @@ internal enum class ControlTab(
 }
 
 /**
+ * Returns the tabs that have something to offer with the given settings.
+ *
+ * @param options settings
+ */
+internal fun visibleTabs(options: UCropOptions): List<ControlTab> =
+    buildList {
+        if (options.aspectRatioSelectable) add(ControlTab.AspectRatio)
+        val rotateControls = options.rotationWheelEnabled || options.quarterTurnButtonEnabled || options.rotationResetButtonEnabled
+        if (options.rotationEnabled && rotateControls) add(ControlTab.Rotate)
+        if (options.scaleEnabled) add(ControlTab.Scale)
+        if (options.brightnessEnabled) add(ControlTab.Brightness)
+        if (options.contrastEnabled) add(ControlTab.Contrast)
+        if (options.saturationEnabled) add(ControlTab.Saturation)
+        if (options.sharpnessEnabled) add(ControlTab.Sharpness)
+    }
+
+/**
+ * Tab the screen starts with: the aspect ratios if they can be chosen, otherwise zooming. Without a
+ * bottom bar the scale tab only decides the allowed gestures, so it stays even if it is switched off.
+ *
+ * @param options settings
+ */
+internal fun initialTab(options: UCropOptions): ControlTab {
+    if (!options.showBottomControls) return ControlTab.Scale
+    val preferred = if (options.aspectRatioSelectable) ControlTab.AspectRatio else ControlTab.Scale
+    val tabs = visibleTabs(options)
+    return if (preferred in tabs) preferred else tabs.firstOrNull() ?: ControlTab.Scale
+}
+
+/**
  * Selectable aspect ratio.
  *
  * @property title label, `null` to display it as `X:Y`

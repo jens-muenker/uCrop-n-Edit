@@ -29,6 +29,13 @@ enum class TitleGravity(
  * @property hideBottomControls hide the bottom bar
  * @property freestyle frame can be dragged freely
  * @property rotation the image can be rotated
+ * @property rotationWheel rotation wheel is enabled
+ * @property quarterTurnButton 90 degree button is enabled
+ * @property rotationReset rotation reset button is enabled
+ * @property rotationGesture rotation gesture is enabled
+ * @property scale zoom is enabled
+ * @property scaleGesture zoom gesture is enabled
+ * @property doubleTapZoom double tap zoom is enabled
  * @property brightness brightness can be adjusted
  * @property contrast contrast can be adjusted
  * @property saturation saturation can be adjusted
@@ -48,6 +55,13 @@ data class SampleSettings(
     val hideBottomControls: Boolean = false,
     val freestyle: Boolean = false,
     val rotation: Boolean = true,
+    val rotationWheel: Boolean = true,
+    val quarterTurnButton: Boolean = true,
+    val rotationReset: Boolean = true,
+    val rotationGesture: Boolean = true,
+    val scale: Boolean = true,
+    val scaleGesture: Boolean = true,
+    val doubleTapZoom: Boolean = true,
     val brightness: Boolean = true,
     val contrast: Boolean = true,
     val saturation: Boolean = true,

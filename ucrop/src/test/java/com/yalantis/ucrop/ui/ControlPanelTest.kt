@@ -10,6 +10,7 @@ import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.AspectItem
 import com.yalantis.ucrop.state.ControlTab
 import com.yalantis.ucrop.state.UCropUiState
+import com.yalantis.ucrop.state.visibleTabs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,6 +59,33 @@ class ControlPanelTest {
     @Test
     fun `disabling rotation removes the rotate tab`() {
         assertTrue(ControlTab.Rotate !in visibleTabs(options.copy(rotationEnabled = false)))
+    }
+
+    @Test
+    fun `zoom tab and an empty rotate tab disappear`() {
+        assertTrue(ControlTab.Scale !in visibleTabs(options.copy(scaleEnabled = false)))
+        val noControls = options.copy(rotationWheelEnabled = false, quarterTurnButtonEnabled = false, rotationResetButtonEnabled = false)
+        assertTrue(ControlTab.Rotate !in visibleTabs(noControls))
+        assertTrue(ControlTab.Rotate in visibleTabs(noControls.copy(rotationResetButtonEnabled = true)))
+    }
+
+    @Test
+    fun `parts of the rotate tab can be switched off`() {
+        val only = options.copy(rotationWheelEnabled = false, rotationResetButtonEnabled = false)
+        rule.setThemedContent { ControlPanel(state.copy(tab = ControlTab.Rotate), only, UCropActions()) }
+        // The 90 degree button and the tab remain.
+        assertEquals(2, rule.allWithDescription("Rotate").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `without any tab there are no controls`() {
+        val none =
+            options.copy(
+                fixedAspectRatio = 1f, rotationEnabled = false, scaleEnabled = false, brightnessEnabled = false,
+                contrastEnabled = false, saturationEnabled = false, sharpnessEnabled = false,
+            )
+        rule.setThemedContent { ControlPanel(state.copy(tab = ControlTab.Scale), none, UCropActions()) }
+        assertTrue(rule.allWithDescription("Scale").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
