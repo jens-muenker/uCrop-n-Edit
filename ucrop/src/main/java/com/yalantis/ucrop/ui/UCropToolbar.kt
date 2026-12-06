@@ -37,7 +37,7 @@ import com.yalantis.ucrop.options.UCropOptions
  * Top bar with cancel, title and confirm. While loading and cropping it shows a progress indicator
  * instead of "confirm".
  *
- * @param options settings (colors, title, icons)
+ * @param options settings (title, icons)
  * @param busy `true` while loading or cropping
  * @param onCancel cancel selected
  * @param onCrop confirm selected
@@ -51,9 +51,10 @@ internal fun UCropToolbar(
     onCrop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val widget = Color(options.toolbarWidgetColor)
+    val palette = rememberPalette(options)
+    val widget = palette.onToolbar
     val title = options.toolbarTitle ?: stringResource(R.string.ucrop_label_edit_photo)
-    Box(modifier.fillMaxWidth().background(Color(options.toolbarColor)).windowInsetsPadding(WindowInsets.statusBars)) {
+    Box(modifier.fillMaxWidth().background(palette.toolbar).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(
             Modifier.fillMaxWidth().height(56.dp),
             verticalAlignment = Alignment.CenterVertically,

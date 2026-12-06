@@ -73,7 +73,7 @@ There are only two branches: `main` (release state) and `develop` (development).
         .start(context, activityResultLauncher)
     ```
 
-[Here](https://github.com/jens-muenker/uCrop-n-Edit/blob/main/UCrop-Options.md) you can find possible options.
+[Here](https://github.com/jens-muenker/uCrop-n-Edit/blob/main/UCrop-Options.md) you can find possible options. The editing screen supports light and dark mode out of the box; see the [theming guide](docs/Theming.md) for all colors and how to customize them.
 
 # Compatibility
 

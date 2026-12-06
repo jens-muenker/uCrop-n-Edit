@@ -3,12 +3,9 @@ package com.yalantis.ucrop.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -43,7 +40,8 @@ internal fun UCropContent(
     showToolbar: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().background(Color(options.rootBackgroundColor))) {
+    val palette = rememberPalette(options)
+    Column(modifier.fillMaxSize().background(palette.root)) {
         if (showToolbar) UCropToolbar(options, state.isBusy, actions.onCancel, actions.onCrop)
         Box(Modifier.weight(1f).fillMaxSize()) {
             if (state.image == null) {
@@ -51,7 +49,7 @@ internal fun UCropContent(
                     painterResource(R.drawable.ucrop_vector_ic_crop),
                     contentDescription = null,
                     modifier = Modifier.size(200.dp).align(Alignment.Center),
-                    tint = Color(options.logoColor),
+                    tint = palette.logo,
                 )
             }
             Box(Modifier.fillMaxSize().padding(IMAGE_PADDING)) {
@@ -60,11 +58,11 @@ internal fun UCropContent(
             CropOverlay(state.cropRect, options, IMAGE_PADDING, actions)
             if (state.isBusy) {
                 Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } })
-                CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color(options.activeControlsColor))
+                CircularProgressIndicator(Modifier.align(Alignment.Center), color = palette.active)
             }
         }
         if (options.showBottomControls) {
-            ControlPanel(state, options, actions, Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+            ControlPanel(state, options, actions)
         }
     }
 }

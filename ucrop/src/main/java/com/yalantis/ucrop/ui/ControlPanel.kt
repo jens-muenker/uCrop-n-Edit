@@ -80,8 +80,9 @@ internal fun ControlPanel(
     actions: UCropActions,
     modifier: Modifier = Modifier,
 ) {
-    val active = Color(options.activeControlsColor)
-    val wheelLine = Color(0xFF20242F)
+    val palette = rememberPalette(options)
+    val active = palette.active
+    val wheelLine = palette.onPanel
     val tab = state.tab
     val tabs = visibleTabs(options)
     if (tabs.isEmpty()) return
@@ -90,16 +91,16 @@ internal fun ControlPanel(
             Modifier
                 .fillMaxWidth()
                 .height(WHEEL_AREA_HEIGHT)
-                .background(Color(options.wrapperControlsColor), RoundedCornerShape(topStart = PANEL_CORNER, topEnd = PANEL_CORNER)),
+                .background(palette.panel, RoundedCornerShape(topStart = PANEL_CORNER, topEnd = PANEL_CORNER)),
         ) {
             when (tab) {
                 ControlTab.AspectRatio ->
-                    AspectRatioRow(state.aspectItems, state.selectedAspect, active, Color.Black, actions.onAspectSelected)
+                    AspectRatioRow(state.aspectItems, state.selectedAspect, active, palette.onPanel, actions.onAspectSelected)
                 ControlTab.Rotate -> RotateControls(state, options, active, wheelLine, actions)
                 else -> WheelWithValue(tab, state, active, wheelLine, actions, Modifier.fillMaxSize())
             }
         }
-        ControlTabBar(tabs, tab, active, Color(0xFFB3BECE), Color(0xFF20242F), actions.onTabSelected)
+        ControlTabBar(tabs, tab, active, palette.tabInactive, palette.tabBar, actions.onTabSelected)
     }
 }
 
@@ -114,7 +115,7 @@ private fun RotateControls(
 ) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         if (options.rotationResetButtonEnabled) {
-            RoundButton(R.drawable.ucrop_ic_reset, stringResource(R.string.ucrop_rotate), actions.onResetRotation)
+            RoundButton(R.drawable.ucrop_ic_reset, stringResource(R.string.ucrop_rotate), line, actions.onResetRotation)
         }
         if (options.rotationWheelEnabled) {
             WheelWithValue(ControlTab.Rotate, state, active, line, actions, Modifier.weight(1f))
@@ -122,7 +123,7 @@ private fun RotateControls(
             Text(valueText(ControlTab.Rotate, state), Modifier.weight(1f), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
         if (options.quarterTurnButtonEnabled) {
-            RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), { actions.onRotateBy(90f) })
+            RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), line, { actions.onRotateBy(90f) })
         }
     }
 }
@@ -153,10 +154,11 @@ private fun WheelWithValue(
 private fun RoundButton(
     iconRes: Int,
     description: String,
+    tint: Color,
     onClick: () -> Unit,
 ) {
     Box(Modifier.size(50.dp).semantics { role = Role.Button }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(painterResource(iconRes), description, tint = Color(0xFF20242F))
+        Icon(painterResource(iconRes), description, tint = tint)
     }
 }
 
