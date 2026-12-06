@@ -40,6 +40,14 @@ enum class TitleGravity(
  * @property gifMaxFileMb file limit in MB as text, empty for default
  * @property gifMaxMegapixels canvas limit in megapixels as text, empty for default
  * @property gifPreviewMb memory of the preview in MB as text, empty for default
+ * @property rotation the image can be rotated
+ * @property rotationWheel rotation wheel is enabled
+ * @property quarterTurnButton 90 degree button is enabled
+ * @property rotationReset rotation reset button is enabled
+ * @property rotationGesture rotation gesture is enabled
+ * @property scale zoom is enabled
+ * @property scaleGesture zoom gesture is enabled
+ * @property doubleTapZoom double tap zoom is enabled
  * @property brightness brightness can be adjusted
  * @property contrast contrast can be adjusted
  * @property saturation saturation can be adjusted
@@ -70,6 +78,14 @@ data class SampleSettings(
     val gifMaxFileMb: String = "",
     val gifMaxMegapixels: String = "",
     val gifPreviewMb: String = "",
+    val rotation: Boolean = true,
+    val rotationWheel: Boolean = true,
+    val quarterTurnButton: Boolean = true,
+    val rotationReset: Boolean = true,
+    val rotationGesture: Boolean = true,
+    val scale: Boolean = true,
+    val scaleGesture: Boolean = true,
+    val doubleTapZoom: Boolean = true,
     val brightness: Boolean = true,
     val contrast: Boolean = true,
     val saturation: Boolean = true,

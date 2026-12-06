@@ -83,6 +83,14 @@ fun SampleScreen(
         Section(stringResource(R.string.label_ui)) {
             Check(stringResource(R.string.label_hide_bottom_ui_controls), settings.hideBottomControls) { onSettingsChange(settings.copy(hideBottomControls = it)) }
             Check(stringResource(R.string.label_freestyle_crop), settings.freestyle) { onSettingsChange(settings.copy(freestyle = it)) }
+            Check(stringResource(R.string.label_rotation), settings.rotation) { onSettingsChange(settings.copy(rotation = it)) }
+            Check(stringResource(R.string.label_rotation_wheel), settings.rotationWheel) { onSettingsChange(settings.copy(rotationWheel = it)) }
+            Check(stringResource(R.string.label_quarter_turn_button), settings.quarterTurnButton) { onSettingsChange(settings.copy(quarterTurnButton = it)) }
+            Check(stringResource(R.string.label_rotation_reset), settings.rotationReset) { onSettingsChange(settings.copy(rotationReset = it)) }
+            Check(stringResource(R.string.label_rotation_gesture), settings.rotationGesture) { onSettingsChange(settings.copy(rotationGesture = it)) }
+            Check(stringResource(R.string.label_scale), settings.scale) { onSettingsChange(settings.copy(scale = it)) }
+            Check(stringResource(R.string.label_scale_gesture), settings.scaleGesture) { onSettingsChange(settings.copy(scaleGesture = it)) }
+            Check(stringResource(R.string.label_double_tap_zoom), settings.doubleTapZoom) { onSettingsChange(settings.copy(doubleTapZoom = it)) }
             Check(stringResource(R.string.label_brightness), settings.brightness) { onSettingsChange(settings.copy(brightness = it)) }
             Check(stringResource(R.string.label_contrast), settings.contrast) { onSettingsChange(settings.copy(contrast = it)) }
             Check(stringResource(R.string.label_saturation), settings.saturation) { onSettingsChange(settings.copy(saturation = it)) }

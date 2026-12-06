@@ -643,6 +643,80 @@ public class UCrop private constructor(
             optionBundle.putInt(EXTRA_GIF_FRAME_STEP, step)
         }
 
+        /**
+         * Allows hiding every way to rotate the image. Disabling removes the rotate tab and ignores the
+         * rotation gesture, regardless of [setAllowedGestures]. The orientation from EXIF is still applied.
+         *
+         * @param enabled `true` to let the user rotate the image (the default)
+         */
+        public fun setRotationEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_ROTATION, enabled)
+        }
+
+        /**
+         * Shows the wheel of the rotate tab.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setRotationWheelEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_ROTATION_WHEEL, enabled)
+        }
+
+        /**
+         * Shows the button of the rotate tab that turns by 90 degrees.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setRotationQuarterTurnButtonEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_ROTATION_QUARTER_TURN_BUTTON, enabled)
+        }
+
+        /**
+         * Shows the button of the rotate tab that resets the rotation.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setRotationResetButtonEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_ROTATION_RESET_BUTTON, enabled)
+        }
+
+        /**
+         * Allows rotating with two fingers. When enabled, [setAllowedGestures] decides per tab.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setRotationGestureEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_ROTATION_GESTURE, enabled)
+        }
+
+        /**
+         * Allows zooming. Disabling removes the scale tab and ignores pinch and double tap. The image is still
+         * scaled automatically so that it fills the frame.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setScaleEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_SCALE, enabled)
+        }
+
+        /**
+         * Allows zooming with two fingers. When enabled, [setAllowedGestures] decides per tab.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setScaleGestureEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_SCALE_GESTURE, enabled)
+        }
+
+        /**
+         * Allows zooming in with a double tap.
+         *
+         * @param enabled `true` to allow it (the default)
+         */
+        public fun setDoubleTapZoomEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_DOUBLE_TAP_ZOOM, enabled)
+        }
+
         public companion object {
             public const val EXTRA_COMPRESSION_FORMAT_NAME: String = "$EXTRA_PREFIX.CompressionFormatName"
             public const val EXTRA_COMPRESSION_QUALITY: String = "$EXTRA_PREFIX.CompressionQuality"
@@ -722,6 +796,30 @@ public class UCrop private constructor(
 
             /** Value of [setGifLoopCount] for a result that does not repeat. */
             public const val GIF_PLAY_ONCE: Int = -1
+
+            /** Key of [setRotationEnabled]. */
+            public const val EXTRA_ROTATION: String = "$EXTRA_PREFIX.Rotation"
+
+            /** Key of [setRotationWheelEnabled]. */
+            public const val EXTRA_ROTATION_WHEEL: String = "$EXTRA_PREFIX.RotationWheel"
+
+            /** Key of [setRotationQuarterTurnButtonEnabled]. */
+            public const val EXTRA_ROTATION_QUARTER_TURN_BUTTON: String = "$EXTRA_PREFIX.RotationQuarterTurnButton"
+
+            /** Key of [setRotationResetButtonEnabled]. */
+            public const val EXTRA_ROTATION_RESET_BUTTON: String = "$EXTRA_PREFIX.RotationResetButton"
+
+            /** Key of [setRotationGestureEnabled]. */
+            public const val EXTRA_ROTATION_GESTURE: String = "$EXTRA_PREFIX.RotationGesture"
+
+            /** Key of [setScaleEnabled]. */
+            public const val EXTRA_SCALE: String = "$EXTRA_PREFIX.Scale"
+
+            /** Key of [setScaleGestureEnabled]. */
+            public const val EXTRA_SCALE_GESTURE: String = "$EXTRA_PREFIX.ScaleGesture"
+
+            /** Key of [setDoubleTapZoomEnabled]. */
+            public const val EXTRA_DOUBLE_TAP_ZOOM: String = "$EXTRA_PREFIX.DoubleTapZoom"
         }
     }
 
