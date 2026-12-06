@@ -35,6 +35,12 @@ import com.yalantis.ucrop.state.visibleTabs
 import java.util.Locale
 import kotlin.math.abs
 
+/** Height of the area above the tab bar; leaves room around the 40 dp wheel and its value. */
+private val WHEEL_AREA_HEIGHT = 88.dp
+
+/** Large corner radius of the panel, as used by Material 3 Expressive containers. */
+private val PANEL_CORNER = 28.dp
+
 /** Angles with a smaller absolute value are shown as 0° so that no "-0.0°" appears. */
 private const val ZERO_ANGLE_EPSILON = 0.05f
 
@@ -83,8 +89,8 @@ internal fun ControlPanel(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(64.dp)
-                .background(Color(options.wrapperControlsColor), RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                .height(WHEEL_AREA_HEIGHT)
+                .background(Color(options.wrapperControlsColor), RoundedCornerShape(topStart = PANEL_CORNER, topEnd = PANEL_CORNER)),
         ) {
             when (tab) {
                 ControlTab.AspectRatio ->
@@ -130,7 +136,7 @@ private fun WheelWithValue(
     actions: UCropActions,
     modifier: Modifier,
 ) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(valueText(tab, state), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         ProgressWheel(
             description = stringResource(tab.labelRes()),

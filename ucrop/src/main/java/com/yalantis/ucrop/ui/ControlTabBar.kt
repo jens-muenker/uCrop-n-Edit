@@ -6,7 +6,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,7 +74,8 @@ internal fun ControlTab.labelRes(): Int =
     }
 
 /**
- * Bar with the editing tabs. Only the selected tab shows its label.
+ * Bar with the editing tabs in the Material 3 Expressive navigation style: the selected tab gets a
+ * pill-shaped indicator and its label, animated with springs.
  *
  * @param tabs visible tabs
  * @param selected selected tab
@@ -84,31 +98,65 @@ internal fun ControlTabBar(
     Row(
         modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .height(TAB_BAR_HEIGHT)
             .background(background)
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         tabs.forEach { tab ->
             val isSelected = tab == selected
             val label = stringResource(tab.labelRes())
+            val indicator by animateColorAsState(
+                if (isSelected) activeColor.copy(alpha = INDICATOR_ALPHA) else Color.Transparent,
+                spring(stiffness = Spring.StiffnessMediumLow),
+                label = "tabIndicator",
+            )
             Column(
                 Modifier
                     .widthIn(min = 72.dp)
+                    .padding(horizontal = TAB_HORIZONTAL_PADDING)
                     .heightIn(min = 48.dp)
                     .semantics(mergeDescendants = true) {
                         role = Role.Tab
                         this.selected = isSelected
-                    }.clickable { onSelect(tab) },
+                    }.clickable(interactionSource = null, indication = null) { onSelect(tab) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(painterResource(tab.iconRes()), contentDescription = label, tint = if (isSelected) activeColor else inactiveColor)
-                if (isSelected) Text(label, color = activeColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Box(
+                    Modifier
+                        .size(width = INDICATOR_WIDTH, height = INDICATOR_HEIGHT)
+                        .background(indicator, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(tab.iconRes()), contentDescription = label, tint = if (isSelected) activeColor else inactiveColor)
+                }
+                AnimatedVisibility(
+                    visible = isSelected,
+                    enter = fadeIn(spring()) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+                    exit = fadeOut(spring()) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+                ) {
+                    Text(
+                        label,
+                        color = activeColor,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = LABEL_GAP),
+                    )
+                }
             }
         }
     }
 }
+
+/** Tall enough that the selected icon and its label keep a clear margin to the bar edges. */
+private val TAB_BAR_HEIGHT = 96.dp
+private val INDICATOR_WIDTH = 64.dp
+private val INDICATOR_HEIGHT = 32.dp
+private val TAB_HORIZONTAL_PADDING = 4.dp
+private val LABEL_GAP = 4.dp
+private const val INDICATOR_ALPHA = 0.16f
 
 @Preview
 @Composable
