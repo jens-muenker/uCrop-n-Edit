@@ -535,12 +535,112 @@ public class UCrop private constructor(
          *
          * The result is then a GIF whatever [setCompressionFormat] and [setCompressionQuality] say, so the
          * destination should be named accordingly. Other sources, including GIFs with a single frame, are
-         * saved as configured. The preview shows the first frame.
+         * saved as configured. All other GIF settings only apply when this is enabled.
          *
          * @param keep `true` to keep the animation (disabled by default)
          */
         public fun setKeepGifAnimation(keep: Boolean) {
             optionBundle.putBoolean(EXTRA_KEEP_GIF_ANIMATION, keep)
+        }
+
+        /**
+         * Plays the animation in the editor. By default the preview shows the first frame.
+         *
+         * @param enabled `true` to play the animation
+         */
+        public fun setGifPreviewAnimated(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_GIF_PREVIEW_ANIMATED, enabled)
+        }
+
+        /**
+         * Limits the memory of the animated preview (64 MB by default). Each frame takes 4 bytes per pixel; if
+         * they do not fit, the preview shows the first frame.
+         *
+         * @param bytes the limit, values of 0 or less restore the default
+         */
+        public fun setGifPreviewMaxMemory(bytes: Int) {
+            optionBundle.putInt(EXTRA_GIF_PREVIEW_MAX_MEMORY, bytes)
+        }
+
+        /**
+         * Largest GIF that is edited as an animation (32 MB by default). The file is held in memory completely.
+         *
+         * @param bytes the limit, values of 0 or less restore the default
+         */
+        public fun setGifMaxFileSize(bytes: Int) {
+            optionBundle.putInt(EXTRA_GIF_MAX_FILE_SIZE, bytes)
+        }
+
+        /**
+         * Largest canvas that is edited as an animation (4096 x 4096 by default).
+         *
+         * @param pixels width times height, values of 0 or less restore the default
+         */
+        public fun setGifMaxCanvasPixels(pixels: Int) {
+            optionBundle.putInt(EXTRA_GIF_MAX_CANVAS_PIXELS, pixels)
+        }
+
+        /**
+         * Decides what happens to GIFs above the limits ([GifOversizeBehavior.FAIL] by default).
+         *
+         * @param behavior fail or save the first frame
+         */
+        public fun setGifOversizeBehavior(behavior: GifOversizeBehavior) {
+            optionBundle.putString(EXTRA_GIF_OVERSIZE_BEHAVIOR, behavior.name)
+        }
+
+        /**
+         * Smooths gradients when the colors of a frame have to be reduced, at the price of grain and larger files.
+         *
+         * @param enabled `true` for Floyd-Steinberg dithering (disabled by default)
+         */
+        public fun setGifDithering(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_GIF_DITHERING, enabled)
+        }
+
+        /**
+         * Largest number of colors per frame, fewer colors give smaller files.
+         *
+         * @param colors from 2 to 256 (the default)
+         */
+        public fun setGifMaxColors(colors: Int) {
+            optionBundle.putInt(EXTRA_GIF_MAX_COLORS, colors)
+        }
+
+        /**
+         * GIF knows no partial transparency. Pixels with less alpha than this become transparent.
+         *
+         * @param alpha from 0 (nothing becomes transparent) to 255, 128 by default
+         */
+        public fun setGifAlphaThreshold(alpha: Int) {
+            optionBundle.putInt(EXTRA_GIF_ALPHA_THRESHOLD, alpha)
+        }
+
+        /**
+         * Changes the playback speed of the result and the preview.
+         *
+         * @param speed 2 plays twice as fast, 0.5 half as fast; 1 by default
+         */
+        public fun setGifSpeed(speed: Float) {
+            optionBundle.putFloat(EXTRA_GIF_SPEED, speed)
+        }
+
+        /**
+         * Sets how often the result repeats. Without this call the value of the source is kept.
+         *
+         * @param count 0 for endless, a positive number of repetitions or [GIF_PLAY_ONCE]
+         */
+        public fun setGifLoopCount(count: Int) {
+            optionBundle.putInt(EXTRA_GIF_LOOP_COUNT, count)
+        }
+
+        /**
+         * Keeps only every n-th frame to shrink the file. Dropped frames hand their time to the frame before.
+         *
+         * @param step 1 (the default) keeps all frames
+         */
+        public fun setGifFrameStep(step: Int) {
+            optionBundle.putInt(EXTRA_GIF_FRAME_STEP, step)
         }
 
         public companion object {
@@ -586,6 +686,42 @@ public class UCrop private constructor(
 
             /** Key of [setKeepGifAnimation]. */
             public const val EXTRA_KEEP_GIF_ANIMATION: String = "$EXTRA_PREFIX.KeepGifAnimation"
+
+            /** Key of [setGifPreviewAnimated]. */
+            public const val EXTRA_GIF_PREVIEW_ANIMATED: String = "$EXTRA_PREFIX.GifPreviewAnimated"
+
+            /** Key of [setGifPreviewMaxMemory]. */
+            public const val EXTRA_GIF_PREVIEW_MAX_MEMORY: String = "$EXTRA_PREFIX.GifPreviewMaxMemory"
+
+            /** Key of [setGifMaxFileSize]. */
+            public const val EXTRA_GIF_MAX_FILE_SIZE: String = "$EXTRA_PREFIX.GifMaxFileSize"
+
+            /** Key of [setGifMaxCanvasPixels]. */
+            public const val EXTRA_GIF_MAX_CANVAS_PIXELS: String = "$EXTRA_PREFIX.GifMaxCanvasPixels"
+
+            /** Key of [setGifOversizeBehavior]. */
+            public const val EXTRA_GIF_OVERSIZE_BEHAVIOR: String = "$EXTRA_PREFIX.GifOversizeBehavior"
+
+            /** Key of [setGifDithering]. */
+            public const val EXTRA_GIF_DITHERING: String = "$EXTRA_PREFIX.GifDithering"
+
+            /** Key of [setGifMaxColors]. */
+            public const val EXTRA_GIF_MAX_COLORS: String = "$EXTRA_PREFIX.GifMaxColors"
+
+            /** Key of [setGifAlphaThreshold]. */
+            public const val EXTRA_GIF_ALPHA_THRESHOLD: String = "$EXTRA_PREFIX.GifAlphaThreshold"
+
+            /** Key of [setGifSpeed]. */
+            public const val EXTRA_GIF_SPEED: String = "$EXTRA_PREFIX.GifSpeed"
+
+            /** Key of [setGifLoopCount]. */
+            public const val EXTRA_GIF_LOOP_COUNT: String = "$EXTRA_PREFIX.GifLoopCount"
+
+            /** Key of [setGifFrameStep]. */
+            public const val EXTRA_GIF_FRAME_STEP: String = "$EXTRA_PREFIX.GifFrameStep"
+
+            /** Value of [setGifLoopCount] for a result that does not repeat. */
+            public const val GIF_PLAY_ONCE: Int = -1
         }
     }
 

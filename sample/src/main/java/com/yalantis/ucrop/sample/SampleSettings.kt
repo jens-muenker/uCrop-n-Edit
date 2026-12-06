@@ -29,6 +29,17 @@ enum class TitleGravity(
  * @property hideBottomControls hide the bottom bar
  * @property freestyle frame can be dragged freely
  * @property keepGifAnimation animated GIFs stay animated
+ * @property gifPreview the editor plays the animation
+ * @property gifDithering dithering of reduced colors
+ * @property gifSaveFirstFrame oversized GIFs become still images instead of failing
+ * @property gifSpeed playback speed as text, empty for default
+ * @property gifFrameStep frame step as text, empty for default
+ * @property gifMaxColors colors per frame as text, empty for default
+ * @property gifAlphaThreshold alpha threshold as text, empty for default
+ * @property gifLoopCount loop count as text, empty to keep that of the source
+ * @property gifMaxFileMb file limit in MB as text, empty for default
+ * @property gifMaxMegapixels canvas limit in megapixels as text, empty for default
+ * @property gifPreviewMb memory of the preview in MB as text, empty for default
  * @property brightness brightness can be adjusted
  * @property contrast contrast can be adjusted
  * @property saturation saturation can be adjusted
@@ -48,6 +59,17 @@ data class SampleSettings(
     val hideBottomControls: Boolean = false,
     val freestyle: Boolean = false,
     val keepGifAnimation: Boolean = true,
+    val gifPreview: Boolean = true,
+    val gifDithering: Boolean = false,
+    val gifSaveFirstFrame: Boolean = false,
+    val gifSpeed: String = "",
+    val gifFrameStep: String = "",
+    val gifMaxColors: String = "",
+    val gifAlphaThreshold: String = "",
+    val gifLoopCount: String = "",
+    val gifMaxFileMb: String = "",
+    val gifMaxMegapixels: String = "",
+    val gifPreviewMb: String = "",
     val brightness: Boolean = true,
     val contrast: Boolean = true,
     val saturation: Boolean = true,

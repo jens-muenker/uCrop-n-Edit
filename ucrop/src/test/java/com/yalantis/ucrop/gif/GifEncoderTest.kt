@@ -75,13 +75,39 @@ class GifEncoderTest {
     fun `more than 256 colors are reduced with little error`() {
         val source = IntArray(128 * 128) { 0xFF000000.toInt() or ((it % 128 * 2) shl 16) or ((it / 128 * 2) shl 8) }
         source[0] = 0
-        val image = ColorQuantizer.quantize(source)
+        val image = ColorQuantizer.quantize(source, 128)
         assertTrue(image.colors.size <= 255)
         assertEquals(image.colors.size, image.transparentIndex)
         val decoded = checkNotNull(GifDecoder(encode(128, 128, source)).nextFrame()).pixels
         assertEquals(0, decoded[0])
         val worst = (1 until source.size).maxOf { maxOf(abs((source[it] shr 16 and 0xFF) - (decoded[it] shr 16 and 0xFF)), abs((source[it] shr 8 and 0xFF) - (decoded[it] shr 8 and 0xFF))) }
         assertTrue("error $worst", worst <= 24)
+    }
+
+    @Test
+    fun `the number of colors and the alpha threshold are respected`() {
+        val source = IntArray(64) { (it * 4 shl 24) or (it * 4 shl 16) }
+        val few = ColorQuantizer.quantize(source, 8, QuantizerSettings(maxColors = 4, alphaThreshold = 100))
+        assertEquals(3, few.colors.size)
+        assertEquals(3, few.transparentIndex)
+        assertNull(ColorQuantizer.quantize(source, 8, QuantizerSettings(alphaThreshold = 0)).transparentIndex)
+    }
+
+    @Test
+    fun `dithering keeps the average of a gradient closer to the source`() {
+        val width = 64
+        val source = IntArray(width * width) { 0xFF000000.toInt() or ((it % width * 4) * 0x010101) }
+        source[0] = 0
+
+        // Mean error over blocks of 8x8 pixels, which is roughly what the eye sees.
+        fun error(dithering: Boolean): Double {
+            val image = ColorQuantizer.quantize(source, width, QuantizerSettings(maxColors = 4, dithering = dithering))
+            return (1 until 64).sumOf { block ->
+                val pixels = (0 until 64).map { (block / 8 * 8 + it / 8) * width + block % 8 * 8 + it % 8 }
+                abs(pixels.sumOf { source[it] and 0xFF } - pixels.sumOf { image.colors[image.indices[it].toInt() and 0xFF] and 0xFF }) / 64.0
+            }
+        }
+        assertTrue("${error(true)} vs ${error(false)}", error(true) < error(false) / 2)
     }
 
     @Test

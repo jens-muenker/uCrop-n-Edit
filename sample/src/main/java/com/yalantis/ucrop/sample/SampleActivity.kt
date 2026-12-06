@@ -32,6 +32,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
+import com.yalantis.ucrop.GifOversizeBehavior
 import com.yalantis.ucrop.UCrop
 import com.yalantis.ucrop.UCropFragment
 import com.yalantis.ucrop.UCropFragmentCallback
@@ -168,7 +169,7 @@ class SampleActivity :
         options.setCompressionQuality(settings.quality)
         options.setHideBottomControls(settings.hideBottomControls)
         options.setFreeStyleCropEnabled(settings.freestyle)
-        options.setKeepGifAnimation(settings.keepGifAnimation)
+        configureGif(options)
         options.setBrightnessEnabled(settings.brightness)
         options.setContrastEnabled(settings.contrast)
         options.setSaturationEnabled(settings.saturation)
@@ -176,6 +177,22 @@ class SampleActivity :
         settings.titleSize.trim().toFloatOrNull()?.let(options::setToolbarTitleTextSize)
         options.setToolbarTitleTextGravity(settings.titleGravity.gravity)
         return uCrop.withOptions(options)
+    }
+
+    /** Settings for animated GIFs; empty fields keep the defaults of the library. */
+    private fun configureGif(options: UCrop.Options) {
+        options.setKeepGifAnimation(settings.keepGifAnimation)
+        options.setGifPreviewAnimated(settings.gifPreview)
+        options.setGifDithering(settings.gifDithering)
+        options.setGifOversizeBehavior(if (settings.gifSaveFirstFrame) GifOversizeBehavior.SAVE_FIRST_FRAME else GifOversizeBehavior.FAIL)
+        settings.gifSpeed.trim().toFloatOrNull()?.let(options::setGifSpeed)
+        settings.gifFrameStep.trim().toIntOrNull()?.let(options::setGifFrameStep)
+        settings.gifMaxColors.trim().toIntOrNull()?.let(options::setGifMaxColors)
+        settings.gifAlphaThreshold.trim().toIntOrNull()?.let(options::setGifAlphaThreshold)
+        settings.gifLoopCount.trim().toIntOrNull()?.let(options::setGifLoopCount)
+        settings.gifMaxFileMb.trim().toIntOrNull()?.let { options.setGifMaxFileSize(it * BYTES_PER_MB) }
+        settings.gifMaxMegapixels.trim().toIntOrNull()?.let { options.setGifMaxCanvasPixels(it * PIXELS_PER_MEGAPIXEL) }
+        settings.gifPreviewMb.trim().toIntOrNull()?.let { options.setGifPreviewMaxMemory(it * BYTES_PER_MB) }
     }
 
     private fun handleCropResult(result: Intent) {
@@ -220,6 +237,8 @@ class SampleActivity :
 
         /** MIME type of GIF images. */
         private const val GIF_MIME_TYPE = "image/gif"
+        private const val BYTES_PER_MB = 1024 * 1024
+        private const val PIXELS_PER_MEGAPIXEL = 1_000_000
         private const val MIN_SIZE_PIXELS = 800
         private const val MAX_SIZE_PIXELS = 2400
     }

@@ -12,12 +12,14 @@ import java.io.OutputStream
  * @property width width of all frames
  * @property height height of all frames
  * @param loopCount number of repetitions (0 for endless), `null` to play once
+ * @property colors reduction of the colors of each frame
  */
 internal class GifEncoder(
     private val output: OutputStream,
     private val width: Int,
     private val height: Int,
     loopCount: Int?,
+    private val colors: QuantizerSettings = QuantizerSettings(),
 ) {
     init {
         require(width in 1..MAX_EDGE && height in 1..MAX_EDGE) { "Invalid GIF size ${width}x$height" }
@@ -43,7 +45,7 @@ internal class GifEncoder(
      */
     fun addFrame(frame: GifFrame) {
         require(frame.width == width && frame.height == height) { "Frame size differs from the canvas" }
-        val image = ColorQuantizer.quantize(frame.pixels)
+        val image = ColorQuantizer.quantize(frame.pixels, width, colors)
         // Code sizes below 2 are not allowed, so the table has at least four entries.
         var bits = 2
         while ((1 shl bits) < image.colors.size + if (image.transparentIndex != null) 1 else 0) bits++

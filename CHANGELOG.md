@@ -20,6 +20,7 @@ All changes of this project are listed in this file. The format follows [Keep a 
 
 ### Added
 - `UCrop.Options.setKeepGifAnimation(true)` crops, rotates and filters animated GIFs without losing the animation (#2).
+- Settings for animated GIFs: animated preview, size limits and behavior above them (`GifOversizeBehavior`), dithering, number of colors, alpha threshold, speed, loop count and frame step.
 - Sharpness filter without RenderScript (pure Kotlin), TalkBack actions for the wheels.
 - Unit tests with more than 80 % line coverage, CI with GitHub Actions, Trivy and Renovate.
 

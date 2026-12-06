@@ -37,7 +37,8 @@ internal class GifDecoder(
         position = SIGNATURE_LENGTH
         width = readShort()
         height = readShort()
-        if (width <= 0 || height <= 0 || width.toLong() * height > maxPixels) throw IOException("Unsupported GIF size ${width}x$height")
+        if (width <= 0 || height <= 0) throw IOException("Unsupported GIF size ${width}x$height")
+        if (width.toLong() * height > maxPixels) throw GifTooLargeException("GIF canvas ${width}x$height exceeds $maxPixels pixels")
         val packed = readByte()
         position += 2 // background color index and aspect ratio are not needed
         globalColors = if (packed and COLOR_TABLE_FLAG != 0) readColorTable(packed) else null

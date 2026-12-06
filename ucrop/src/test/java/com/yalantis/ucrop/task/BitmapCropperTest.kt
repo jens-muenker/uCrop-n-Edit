@@ -6,17 +6,23 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import com.yalantis.ucrop.GifOversizeBehavior
 import com.yalantis.ucrop.filter.FilterState
 import com.yalantis.ucrop.geometry.FRect
 import com.yalantis.ucrop.gif.GifDecoder
 import com.yalantis.ucrop.gif.GifFrame
+import com.yalantis.ucrop.gif.GifTooLargeException
+import com.yalantis.ucrop.gif.QuantizerSettings
 import com.yalantis.ucrop.gif.gifFixture
 import com.yalantis.ucrop.model.CropParameters
 import com.yalantis.ucrop.model.ExifInfo
 import com.yalantis.ucrop.model.ImageState
+import com.yalantis.ucrop.options.GifSettings
 import com.yalantis.ucrop.testBitmap
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,7 +58,8 @@ class BitmapCropperTest {
         maxX: Int = 0,
         maxY: Int = 0,
         keepGif: Boolean = false,
-    ) = CropParameters(maxX, maxY, format, 90, input, output, ExifInfo(0, 0, 1), filters, keepGif)
+        gif: GifSettings = GifSettings(keepAnimation = keepGif),
+    ) = CropParameters(maxX, maxY, format, 90, input, output, ExifInfo(0, 0, 1), filters, gif)
 
     private fun state(
         crop: FRect,
@@ -226,6 +233,55 @@ class BitmapCropperTest {
             val second = output("photo.jpg")
             cropper.crop(bitmap, state(FRect(100f, 50f, 300f, 150f)), parameters(input, second, keepGif = true))
             assertEquals(200 to 100, dimensions(second))
+        }
+
+    private fun loopCount(uri: Uri): Int? = GifDecoder(File(uri.path!!).readBytes()).also { it.nextFrame() }.loopCount
+
+    @Test
+    fun `speed, frame step and loop count apply even without cropping`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val out = output("fast.gif")
+            val gif = GifSettings(keepAnimation = true, speed = 2f, frameStep = 2, loopCount = 4)
+            cropper.crop(bitmap, state(gifImage, gifImage), parameters(input, out, gif = gif))
+            // The first frame takes over the time of the dropped second one, then both are halved.
+            assertEquals(listOf(15, 15), frames(out).map { it.delayCentiseconds })
+            assertEquals(4, loopCount(out))
+        }
+
+    @Test
+    fun `an animation can be limited to one run and few colors`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val out = output("once.gif")
+            val gif = GifSettings(keepAnimation = true, loopCount = GifSettings.PLAY_ONCE, colors = QuantizerSettings(maxColors = 2))
+            cropper.crop(bitmap, state(gifImage, gifImage), parameters(input, out, gif = gif))
+            assertNull(loopCount(out))
+            assertTrue(frames(out).all { frame -> frame.pixels.distinct().size <= 2 })
+        }
+
+    @Test
+    fun `without crop and changes an animation is copied`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val out = output("copy.gif")
+            cropper.crop(bitmap, state(gifImage, gifImage), parameters(input, out, keepGif = true))
+            assertArrayEquals(File(input.path!!).readBytes(), File(out.path!!).readBytes())
+        }
+
+    @Test
+    fun `files above the limits fail or become still images`() =
+        runTest {
+            val (bitmap, input) = gifSource()
+            val crop = state(FRect(0f, 0f, 20f, 20f), gifImage)
+            listOf(GifSettings(keepAnimation = true, maxFileBytes = 100), GifSettings(keepAnimation = true, maxCanvasPixels = 100)).forEachIndexed { index, limited ->
+                val failure = runCatching { cropper.crop(bitmap, crop, parameters(input, output("fail$index.gif"), gif = limited)) }
+                assertTrue(failure.exceptionOrNull() is GifTooLargeException)
+                val still = output("still$index.jpg")
+                cropper.crop(bitmap, crop, parameters(input, still, gif = limited.copy(oversizeBehavior = GifOversizeBehavior.SAVE_FIRST_FRAME)))
+                assertEquals(20 to 20, dimensions(still))
+                assertTrue(!GifDecoder.isGif(File(still.path!!).readBytes()))
+            }
         }
 
     @Test

@@ -9,12 +9,15 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.net.Uri
+import android.util.Log
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import com.yalantis.ucrop.GifOversizeBehavior
 import com.yalantis.ucrop.crop.CropArea
 import com.yalantis.ucrop.crop.CropMath
 import com.yalantis.ucrop.filter.FilterState
 import com.yalantis.ucrop.filter.SharpnessFilter
+import com.yalantis.ucrop.gif.GifTooLargeException
 import com.yalantis.ucrop.model.CropParameters
 import com.yalantis.ucrop.model.ImageState
 import com.yalantis.ucrop.util.BitmapLoadUtils
@@ -64,13 +67,14 @@ internal class BitmapCropper(
             val shouldCrop =
                 CropMath.shouldCrop(area.width, area.height, state.cropRect, state.currentImageRect, state.currentAngle, hasMaxSize, parameters.filters.isActive)
 
-            if (!shouldCrop) {
+            val gif = parameters.gif
+            val animation = if (gif.keepAnimation && (shouldCrop || gif.altersAnimation)) openAnimation(parameters) else null
+            if (animation == null && !shouldCrop) {
                 if (oriented !== viewBitmap) oriented.recycle()
                 FileUtils.copyFile(context, parameters.inputUri, parameters.outputUri)
                 return@withContext CropResult(parameters.outputUri, area.offsetX, area.offsetY, area.width, area.height)
             }
 
-            val animation = if (parameters.keepGifAnimation) AnimatedGif.openIfAnimated(context, parameters.inputUri) else null
             if (animation != null) {
                 if (oriented !== viewBitmap) oriented.recycle()
                 val encoded =
@@ -85,6 +89,16 @@ internal class BitmapCropper(
                 if (parameters.compressFormat == Bitmap.CompressFormat.JPEG) copyExif(parameters, area.width, area.height)
             }
             CropResult(parameters.outputUri, area.offsetX, area.offsetY, area.width, area.height)
+        }
+
+    /** Opens the source as an animation; oversized files become still images if the settings ask for that. */
+    private fun openAnimation(parameters: CropParameters): AnimatedGif? =
+        try {
+            AnimatedGif.openIfAnimated(context, parameters.inputUri, parameters.gif)
+        } catch (error: GifTooLargeException) {
+            if (parameters.gif.oversizeBehavior == GifOversizeBehavior.FAIL) throw error
+            Log.w(TAG, "Saving only the first frame", error)
+            null
         }
 
     /**
@@ -200,5 +214,9 @@ internal class BitmapCropper(
     ): Bitmap {
         if (old !== new && old !== keep) old.recycle()
         return new
+    }
+
+    private companion object {
+        const val TAG = "BitmapCropper"
     }
 }

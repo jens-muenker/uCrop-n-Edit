@@ -24,6 +24,18 @@
     <string name="label_saturation" translatable="false">Saturation</string>
     <string name="label_sharpness" translatable="false">Sharpness</string>
     <string name="label_keep_gif_animation" translatable="false">Keep GIF animation</string>
+    <string name="label_gif" translatable="false">Animated GIF</string>
+    <string name="label_gif_preview" translatable="false">Animated preview</string>
+    <string name="label_gif_dithering" translatable="false">Dithering</string>
+    <string name="label_gif_save_first_frame" translatable="false">Save first frame if too large</string>
+    <string name="label_gif_speed" translatable="false">Speed</string>
+    <string name="label_gif_frame_step" translatable="false">Keep every n-th frame</string>
+    <string name="label_gif_max_colors" translatable="false">Colors per frame (2-256)</string>
+    <string name="label_gif_alpha_threshold" translatable="false">Alpha threshold (0-255)</string>
+    <string name="label_gif_loop_count" translatable="false">Loop count (0 endless, -1 once)</string>
+    <string name="label_gif_max_file_mb" translatable="false">Max file size (MB)</string>
+    <string name="label_gif_max_megapixels" translatable="false">Max canvas (megapixels)</string>
+    <string name="label_gif_preview_mb" translatable="false">Preview memory (MB)</string>
     <string name="label_cancel" translatable="false">Cancel</string>
     <string name="label_ok" translatable="false">OK</string>
 
