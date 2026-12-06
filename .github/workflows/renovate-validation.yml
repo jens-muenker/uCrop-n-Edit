@@ -1,0 +1,24 @@
+# Renovate PRs to develop: build and tests, then auto-merge by Renovate.
+# Does not run a second time next to PR Validation: PR Validation already covers Renovate PRs,
+# this workflow only adds a summary.
+name: Renovate Validation
+
+on:
+  pull_request:
+    branches:
+      - develop
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  summary:
+    name: renovate-summary
+    if: github.actor == 'renovate[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Note
+        run: echo "The Renovate PR is checked by PR Validation (build, unit tests, coverage, Trivy)." >> "$GITHUB_STEP_SUMMARY"

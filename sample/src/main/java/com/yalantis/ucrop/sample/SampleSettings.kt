@@ -1,0 +1,55 @@
+package com.yalantis.ucrop.sample
+
+import android.graphics.Bitmap
+import android.view.Gravity
+
+/** Choice of the aspect ratio in the sample app. */
+enum class RatioMode { Dynamic, Original, Square, Custom }
+
+/** Alignment of the title in the sample app. */
+enum class TitleGravity(
+    val gravity: Int,
+) {
+    Start(Gravity.START),
+    Center(Gravity.CENTER),
+    End(Gravity.END),
+}
+
+/**
+ * Settings the sample app passes on to uCrop.
+ *
+ * @property ratioMode kind of aspect ratio
+ * @property ratioX width for [RatioMode.Custom]
+ * @property ratioY height for [RatioMode.Custom]
+ * @property resizeToMaxSize `true` if the result size is limited
+ * @property maxWidth maximum width
+ * @property maxHeight maximum height
+ * @property format file format of the result
+ * @property quality quality from 0 to 100
+ * @property hideBottomControls hide the bottom bar
+ * @property freestyle frame can be dragged freely
+ * @property brightness brightness can be adjusted
+ * @property contrast contrast can be adjusted
+ * @property saturation saturation can be adjusted
+ * @property sharpness sharpness can be adjusted
+ * @property titleSize font size of the title as text, empty for default
+ * @property titleGravity alignment of the title
+ */
+data class SampleSettings(
+    val ratioMode: RatioMode = RatioMode.Dynamic,
+    val ratioX: String = "",
+    val ratioY: String = "",
+    val resizeToMaxSize: Boolean = false,
+    val maxWidth: String = "",
+    val maxHeight: String = "",
+    val format: Bitmap.CompressFormat = Bitmap.CompressFormat.JPEG,
+    val quality: Int = 90,
+    val hideBottomControls: Boolean = false,
+    val freestyle: Boolean = false,
+    val brightness: Boolean = true,
+    val contrast: Boolean = true,
+    val saturation: Boolean = true,
+    val sharpness: Boolean = true,
+    val titleSize: String = "",
+    val titleGravity: TitleGravity = TitleGravity.Center,
+)

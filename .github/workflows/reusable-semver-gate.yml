@@ -1,0 +1,35 @@
+# SemVer and SNAPSHOT gate. Rule:
+# - into main only X.Y.Z (release version)
+# - into develop and feature/* only X.Y.Z-SNAPSHOT (releases are created only on release/X.Y.Z)
+name: Reusable SemVer Gate
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: "main or develop"
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  semver-gate:
+    name: semver-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check version
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          VERSION="$(sed -nE 's/^val publishVersion = "([^"]+)".*/\1/p' ucrop/build.gradle.kts)"
+          echo "Version: $VERSION (target: $TARGET)"
+          if [ "$TARGET" = "main" ]; then
+            echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Only release versions X.Y.Z into main: $VERSION" >&2; exit 1; }
+          else
+            echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$' || { echo "Only X.Y.Z-SNAPSHOT on develop: $VERSION" >&2; exit 1; }
+          fi

@@ -1,0 +1,54 @@
+# Trivy: file system scan (secrets, licenses, vulnerabilities) and SBOM scan of the resolved Gradle dependencies.
+name: Reusable Trivy FS Scan
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+jobs:
+  trivy-fs:
+    name: trivy-fs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # WHY secret: full scan of the working tree. License policy and exceptions are in trivy.yaml.
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,license
+          trivy-config: trivy.yaml
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+      # WHY an SBOM: Gradle has no lock file and Trivy cannot resolve build.gradle.kts.
+      # The CycloneDX plugin resolves the dependencies and Trivy scans the SBOM.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.0
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Generate SBOM
+        run: ./gradlew :ucrop:cyclonedxBom --stacktrace
+      - name: Trivy SBOM scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: sbom
+          scan-ref: ucrop/build/reports/cyclonedx/bom.json
+          scanners: vuln,license
+          trivy-config: trivy.yaml
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true

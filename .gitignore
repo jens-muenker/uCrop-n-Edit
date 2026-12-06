@@ -50,3 +50,12 @@ private_key_sender.asc
 public_key_sender.asc
 /ucrop/src/main/jniLibs/obj/
 /.kotlin/errors/
+
+# Gradle / Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/

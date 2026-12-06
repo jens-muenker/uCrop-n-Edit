@@ -1,0 +1,42 @@
+# Android: lint, build, unit tests and coverage gate (at least 80 %) on GitHub-hosted runners.
+name: Reusable Android
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+jobs:
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      # WHY an explicit Android SDK: compileSdk is set in the build files and the runner does not ship every platform.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.0
+      - uses: gradle/actions/setup-gradle@v6
+      # WHY a single call: Gradle compiles what lint, build and tests need in one go and starts only once.
+      - name: Lint, build, unit tests and coverage gate
+        run: ./gradlew :ucrop:lintDebug :ucrop:assembleDebug :sample:assembleActivityDebug :ucrop:testDebugUnitTest :ucrop:jacocoTestCoverageVerification --stacktrace
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reports
+          path: |
+            ucrop/build/reports/
+            ucrop/build/test-results/
+          if-no-files-found: warn
+          retention-days: 7
