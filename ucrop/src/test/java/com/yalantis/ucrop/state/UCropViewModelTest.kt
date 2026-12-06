@@ -160,6 +160,15 @@ class UCropViewModelTest {
     }
 
     @Test
+    fun `disabled rotation ignores the rotation gesture but keeps zooming`() {
+        val vm = loaded(options { it.copy(rotationEnabled = false) })
+        val scale = vm.current.scale
+        vm.onTransform(Offset(200f, 200f), Offset.Zero, 1.5f, 5f)
+        assertEquals(0f, vm.current.angle, 1e-4f)
+        assertTrue(vm.current.scale > scale)
+    }
+
+    @Test
     fun `locked gestures are ignored`() {
         val vm = loaded(options(gestures = listOf(UCropActivity.NONE, UCropActivity.NONE, UCropActivity.NONE)))
         val scale = vm.current.scale

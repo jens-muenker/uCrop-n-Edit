@@ -64,7 +64,7 @@ internal fun valueText(
 internal fun visibleTabs(options: UCropOptions): List<ControlTab> =
     buildList {
         if (options.aspectRatioSelectable) add(ControlTab.AspectRatio)
-        add(ControlTab.Rotate)
+        if (options.rotationEnabled) add(ControlTab.Rotate)
         add(ControlTab.Scale)
         if (options.brightnessEnabled) add(ControlTab.Brightness)
         if (options.contrastEnabled) add(ControlTab.Contrast)

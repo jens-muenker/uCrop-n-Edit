@@ -72,6 +72,13 @@ class UCropOptionsTest {
     }
 
     @Test
+    fun `rotation can be disabled through the public options`() {
+        assertTrue(UCropOptions.fromBundle(Bundle()).rotationEnabled)
+        val bundle = Bundle().apply { putBoolean(UCrop.Options.EXTRA_ROTATION, false) }
+        assertFalse(UCropOptions.fromBundle(bundle).rotationEnabled)
+    }
+
+    @Test
     fun `maximum size needs width and height`() {
         val options = UCropOptions.fromBundle(Bundle().apply { putInt(UCrop.EXTRA_MAX_SIZE_X, 300) })
         assertEquals(0, options.maxResultWidth)

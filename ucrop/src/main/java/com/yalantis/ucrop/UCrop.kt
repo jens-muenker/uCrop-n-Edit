@@ -530,6 +530,16 @@ public class UCrop private constructor(
             optionBundle.putBoolean(EXTRA_SHARPNESS, enabled)
         }
 
+        /**
+         * Allows hiding every way to rotate the image. Disabling removes the rotate tab and ignores the
+         * rotation gesture, regardless of [setAllowedGestures]. The orientation from EXIF is still applied.
+         *
+         * @param enabled `true` to let the user rotate the image (the default)
+         */
+        public fun setRotationEnabled(enabled: Boolean) {
+            optionBundle.putBoolean(EXTRA_ROTATION, enabled)
+        }
+
         public companion object {
             public const val EXTRA_COMPRESSION_FORMAT_NAME: String = "$EXTRA_PREFIX.CompressionFormatName"
             public const val EXTRA_COMPRESSION_QUALITY: String = "$EXTRA_PREFIX.CompressionQuality"
@@ -570,6 +580,9 @@ public class UCrop private constructor(
             public const val EXTRA_CONTRAST: String = "$EXTRA_PREFIX.Contrast"
             public const val EXTRA_SATURATION: String = "$EXTRA_PREFIX.Saturation"
             public const val EXTRA_SHARPNESS: String = "$EXTRA_PREFIX.Sharpness"
+
+            /** Key of [setRotationEnabled]. */
+            public const val EXTRA_ROTATION: String = "$EXTRA_PREFIX.Rotation"
         }
     }
 

@@ -23,6 +23,7 @@
     <string name="label_contrast" translatable="false">Contrast</string>
     <string name="label_saturation" translatable="false">Saturation</string>
     <string name="label_sharpness" translatable="false">Sharpness</string>
+    <string name="label_rotation" translatable="false">Rotation</string>
     <string name="label_cancel" translatable="false">Cancel</string>
     <string name="label_ok" translatable="false">OK</string>
 

@@ -162,6 +162,7 @@ class SampleActivity :
         options.setCompressionQuality(settings.quality)
         options.setHideBottomControls(settings.hideBottomControls)
         options.setFreeStyleCropEnabled(settings.freestyle)
+        options.setRotationEnabled(settings.rotation)
         options.setBrightnessEnabled(settings.brightness)
         options.setContrastEnabled(settings.contrast)
         options.setSaturationEnabled(settings.saturation)

@@ -37,6 +37,12 @@
 
 ## Feature options
 
+#### Rotation-Feature:
+
+    options.setRotationEnabled(true/false)  
+
+Disabling removes the rotate tab and the rotation gesture. The orientation from EXIF is still applied.
+
 ####  Brightness-Feature:
 
     options.setBrightnessEnabled(true/false)  

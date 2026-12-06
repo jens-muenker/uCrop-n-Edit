@@ -56,6 +56,11 @@ class ControlPanelTest {
     }
 
     @Test
+    fun `disabling rotation removes the rotate tab`() {
+        assertTrue(ControlTab.Rotate !in visibleTabs(options.copy(rotationEnabled = false)))
+    }
+
+    @Test
     fun `the aspect ratio tab shows the list and reports selection`() {
         var selected = -1
         rule.setThemedContent { ControlPanel(state.copy(tab = ControlTab.AspectRatio), options, UCropActions(onAspectSelected = { selected = it })) }

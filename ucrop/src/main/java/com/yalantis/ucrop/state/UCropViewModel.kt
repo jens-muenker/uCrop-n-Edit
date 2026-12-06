@@ -387,7 +387,7 @@ internal class UCropViewModel(
         val gesture = options.allowedGestures.getOrElse(tab.gestureTabIndex) { 0 }
         return copy(
             scaleGestureEnabled = UCropUiState.allowsScale(gesture),
-            rotateGestureEnabled = UCropUiState.allowsRotate(gesture),
+            rotateGestureEnabled = options.rotationEnabled && UCropUiState.allowsRotate(gesture),
         )
     }
 
