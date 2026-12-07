@@ -119,8 +119,8 @@ afterEvaluate {
                     url = "https://github.com/jens-muenker/uCrop-n-Edit"
                     licenses {
                         license {
-                            name = "uCrop'n'Edit License"
-                            url = "https://github.com/jens-muenker/uCrop-n-Edit#license"
+                            name = "The Apache License, Version 2.0"
+                            url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
                         }
                     }
                     developers {
