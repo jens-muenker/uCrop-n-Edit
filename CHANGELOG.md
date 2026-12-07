@@ -31,6 +31,7 @@ All changes of this project are listed in this file. The format follows [Keep a 
 - Wheel, 90 degree button, reset button and gesture of the rotation can be switched off individually; zooming can be switched off with `setScaleEnabled(false)`, `setScaleGestureEnabled(false)` and `setDoubleTapZoomEnabled(false)`.
 - Sharpness filter without RenderScript (pure Kotlin), TalkBack actions for the wheels.
 - Unit tests with more than 80 % line coverage, CI with GitHub Actions, Trivy and Renovate.
+- The Apache License 2.0 text as `LICENSE` file, the license section in the README and the matching license in the published POM.
 
 ## Earlier versions
 
