@@ -35,6 +35,12 @@ import com.yalantis.ucrop.state.visibleTabs
 import java.util.Locale
 import kotlin.math.abs
 
+/** Height of the area above the tab bar; leaves room around the 40 dp wheel and its value. */
+private val WHEEL_AREA_HEIGHT = 88.dp
+
+/** Large corner radius of the panel, as used by Material 3 Expressive containers. */
+private val PANEL_CORNER = 28.dp
+
 /** Angles with a smaller absolute value are shown as 0° so that no "-0.0°" appears. */
 private const val ZERO_ANGLE_EPSILON = 0.05f
 
@@ -74,8 +80,9 @@ internal fun ControlPanel(
     actions: UCropActions,
     modifier: Modifier = Modifier,
 ) {
-    val active = Color(options.activeControlsColor)
-    val wheelLine = Color(0xFF20242F)
+    val palette = rememberPalette(options)
+    val active = palette.active
+    val wheelLine = palette.onPanel
     val tab = state.tab
     val tabs = visibleTabs(options)
     if (tabs.isEmpty()) return
@@ -83,17 +90,17 @@ internal fun ControlPanel(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(64.dp)
-                .background(Color(options.wrapperControlsColor), RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                .height(WHEEL_AREA_HEIGHT)
+                .background(palette.panel, RoundedCornerShape(topStart = PANEL_CORNER, topEnd = PANEL_CORNER)),
         ) {
             when (tab) {
                 ControlTab.AspectRatio ->
-                    AspectRatioRow(state.aspectItems, state.selectedAspect, active, Color.Black, actions.onAspectSelected)
+                    AspectRatioRow(state.aspectItems, state.selectedAspect, active, palette.onPanel, actions.onAspectSelected)
                 ControlTab.Rotate -> RotateControls(state, options, active, wheelLine, actions)
                 else -> WheelWithValue(tab, state, active, wheelLine, actions, Modifier.fillMaxSize())
             }
         }
-        ControlTabBar(tabs, tab, active, Color(0xFFB3BECE), Color(0xFF20242F), actions.onTabSelected)
+        ControlTabBar(tabs, tab, active, palette.tabInactive, palette.tabBar, actions.onTabSelected)
     }
 }
 
@@ -108,7 +115,7 @@ private fun RotateControls(
 ) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         if (options.rotationResetButtonEnabled) {
-            RoundButton(R.drawable.ucrop_ic_reset, stringResource(R.string.ucrop_rotate), actions.onResetRotation)
+            RoundButton(R.drawable.ucrop_ic_reset, stringResource(R.string.ucrop_rotate), line, actions.onResetRotation)
         }
         if (options.rotationWheelEnabled) {
             WheelWithValue(ControlTab.Rotate, state, active, line, actions, Modifier.weight(1f))
@@ -116,7 +123,7 @@ private fun RotateControls(
             Text(valueText(ControlTab.Rotate, state), Modifier.weight(1f), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
         if (options.quarterTurnButtonEnabled) {
-            RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), { actions.onRotateBy(90f) })
+            RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), line, { actions.onRotateBy(90f) })
         }
     }
 }
@@ -130,7 +137,7 @@ private fun WheelWithValue(
     actions: UCropActions,
     modifier: Modifier,
 ) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(valueText(tab, state), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         ProgressWheel(
             description = stringResource(tab.labelRes()),
@@ -147,10 +154,11 @@ private fun WheelWithValue(
 private fun RoundButton(
     iconRes: Int,
     description: String,
+    tint: Color,
     onClick: () -> Unit,
 ) {
     Box(Modifier.size(50.dp).semantics { role = Role.Button }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(painterResource(iconRes), description, tint = Color(0xFF20242F))
+        Icon(painterResource(iconRes), description, tint = tint)
     }
 }
 

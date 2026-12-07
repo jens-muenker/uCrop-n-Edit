@@ -19,7 +19,7 @@ internal enum class TitleAlignment { Start, Center, End }
  * All settings of the crop screen, read from the options bundle of [UCrop].
  *
  * The bundle keys are those of [UCrop.Options]; missing keys get the default values of the previous
- * implementation. Colors are ARGB values, `null` means "theme default".
+ * implementation. Colors are ARGB values, `null` means "default of the current light or dark theme".
  *
  * @property inputUri source of the image
  * @property outputUri destination of the result
@@ -52,6 +52,8 @@ internal enum class TitleAlignment { Start, Center, End }
  * @property logoColor color of the placeholder logo while loading
  * @property rootBackgroundColor background color of the image area
  * @property wrapperControlsColor background color of the bottom control bar
+ * @property tabBarColor background color of the tab bar
+ * @property tabIconColor color of the icons of the unselected tabs
  * @property showBottomControls `false` if the bottom bar is hidden
  * @property fixedAspectRatio fixed aspect ratio (0 for that of the source image), `null` if the user chooses
  * @property aspectRatios selectable aspect ratios, `null` for the default list
@@ -94,17 +96,19 @@ internal data class UCropOptions(
     val gridColor: Int = DEFAULT_GRID_COLOR,
     val gridCornerColor: Int = DEFAULT_GRID_COLOR,
     val gridStrokePx: Int? = null,
-    val toolbarColor: Int = DEFAULT_TOOLBAR_COLOR,
-    val toolbarWidgetColor: Int = DEFAULT_TOOLBAR_WIDGET_COLOR,
+    val toolbarColor: Int? = null,
+    val toolbarWidgetColor: Int? = null,
     val toolbarTitle: String? = null,
     val toolbarTitleSizeSp: Float = DEFAULT_TITLE_SIZE_SP,
     val toolbarTitleAlignment: TitleAlignment = TitleAlignment.Center,
     val cancelDrawableRes: Int = 0,
     val cropDrawableRes: Int = 0,
-    val activeControlsColor: Int = DEFAULT_ACTIVE_COLOR,
-    val logoColor: Int = DEFAULT_LOGO_COLOR,
-    val rootBackgroundColor: Int = DEFAULT_ROOT_BACKGROUND,
-    val wrapperControlsColor: Int = DEFAULT_WRAPPER_CONTROLS,
+    val activeControlsColor: Int? = null,
+    val logoColor: Int? = null,
+    val rootBackgroundColor: Int? = null,
+    val wrapperControlsColor: Int? = null,
+    val tabBarColor: Int? = null,
+    val tabIconColor: Int? = null,
     val showBottomControls: Boolean = true,
     val fixedAspectRatio: Float? = null,
     val aspectRatios: List<AspectRatio>? = null,
@@ -169,24 +173,6 @@ internal data class UCropOptions(
         /** Color of the grid. */
         const val DEFAULT_GRID_COLOR: Int = 0x80FFFFFF.toInt()
 
-        /** Background of the toolbar. */
-        const val DEFAULT_TOOLBAR_COLOR: Int = 0xFFFFFFFF.toInt()
-
-        /** Color of the toolbar elements. */
-        const val DEFAULT_TOOLBAR_WIDGET_COLOR: Int = 0xFF000000.toInt()
-
-        /** Color of the active elements. */
-        const val DEFAULT_ACTIVE_COLOR: Int = 0xFFFF6300.toInt()
-
-        /** Color of the placeholder logo. */
-        const val DEFAULT_LOGO_COLOR: Int = 0x4F212121
-
-        /** Background of the image area. */
-        const val DEFAULT_ROOT_BACKGROUND: Int = 0xFF000000.toInt()
-
-        /** Background of the bottom bar. */
-        const val DEFAULT_WRAPPER_CONTROLS: Int = 0xFFFFFFFF.toInt()
-
         /** Number of tabs for which gestures can be configured. */
         const val GESTURE_TAB_COUNT: Int = 3
 
@@ -226,17 +212,19 @@ internal data class UCropOptions(
                 gridColor = bundle.getInt(UCrop.Options.EXTRA_CROP_GRID_COLOR, DEFAULT_GRID_COLOR),
                 gridCornerColor = bundle.getInt(UCrop.Options.EXTRA_CROP_GRID_CORNER_COLOR, DEFAULT_GRID_COLOR),
                 gridStrokePx = bundle.optionalInt(UCrop.Options.EXTRA_CROP_GRID_STROKE_WIDTH),
-                toolbarColor = bundle.getInt(UCrop.Options.EXTRA_TOOL_BAR_COLOR, DEFAULT_TOOLBAR_COLOR),
-                toolbarWidgetColor = bundle.getInt(UCrop.Options.EXTRA_UCROP_WIDGET_COLOR_TOOLBAR, DEFAULT_TOOLBAR_WIDGET_COLOR),
+                toolbarColor = bundle.optionalInt(UCrop.Options.EXTRA_TOOL_BAR_COLOR),
+                toolbarWidgetColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_WIDGET_COLOR_TOOLBAR),
                 toolbarTitle = bundle.getString(UCrop.Options.EXTRA_UCROP_TITLE_TEXT_TOOLBAR),
                 toolbarTitleSizeSp = bundle.getFloat(UCrop.Options.EXTRA_UCROP_TITLE_SIZE_TOOLBAR, DEFAULT_TITLE_SIZE_SP),
                 toolbarTitleAlignment = alignmentOf(bundle.getInt(UCrop.Options.EXTRA_UCROP_TITLE_GRAVITY_TOOLBAR, Gravity.CENTER)),
                 cancelDrawableRes = bundle.getInt(UCrop.Options.EXTRA_UCROP_WIDGET_CANCEL_DRAWABLE, 0),
                 cropDrawableRes = bundle.getInt(UCrop.Options.EXTRA_UCROP_WIDGET_CROP_DRAWABLE, 0),
-                activeControlsColor = bundle.getInt(UCrop.Options.EXTRA_UCROP_COLOR_CONTROLS_WIDGET_ACTIVE, DEFAULT_ACTIVE_COLOR),
-                logoColor = bundle.getInt(UCrop.Options.EXTRA_UCROP_LOGO_COLOR, DEFAULT_LOGO_COLOR),
-                rootBackgroundColor = bundle.getInt(UCrop.Options.EXTRA_UCROP_ROOT_VIEW_BACKGROUND_COLOR, DEFAULT_ROOT_BACKGROUND),
-                wrapperControlsColor = bundle.getInt(UCrop.Options.EXTRA_UCROP_WRAPPER_CONTROLS_COLOR, DEFAULT_WRAPPER_CONTROLS),
+                activeControlsColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_COLOR_CONTROLS_WIDGET_ACTIVE),
+                logoColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_LOGO_COLOR),
+                rootBackgroundColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_ROOT_VIEW_BACKGROUND_COLOR),
+                wrapperControlsColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_WRAPPER_CONTROLS_COLOR),
+                tabBarColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_TAB_BAR_COLOR),
+                tabIconColor = bundle.optionalInt(UCrop.Options.EXTRA_UCROP_TAB_ICON_COLOR),
                 showBottomControls = !bundle.getBoolean(UCrop.Options.EXTRA_HIDE_BOTTOM_CONTROLS, false),
                 fixedAspectRatio = fixed,
                 aspectRatios = bundle.aspectRatios()?.takeIf { it.isNotEmpty() },
