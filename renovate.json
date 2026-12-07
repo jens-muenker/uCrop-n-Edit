@@ -1,0 +1,58 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":automergePatch",
+    ":automergeMinor"
+  ],
+  "baseBranchPatterns": ["develop"],
+  "platformAutomerge": false,
+  "automergeType": "pr",
+  "automergeStrategy": "auto",
+  "ignoreTests": false,
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
+  "labels": ["dependencies"],
+  "enabledManagers": ["gradle", "gradle-wrapper", "github-actions"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "major"],
+      "reviewers": ["jens-muenker"]
+    },
+    {
+      "description": "Kotlin and the Compose compiler plugin share one version and are updated together",
+      "groupName": "Kotlin and Compose compiler",
+      "matchPackageNames": ["org.jetbrains.kotlin:{/,}**", "org.jetbrains.kotlin.plugin.compose"]
+    },
+    {
+      "description": "Update the Compose BOM only as a whole. Compose 1.13 requires compileSdk 37.1, raise compileSdk first",
+      "groupName": "Compose",
+      "matchPackageNames": ["androidx.compose:compose-bom"],
+      "enabled": false
+    },
+    {
+      "description": "The build requires JDK 21 (toolchain), do not propose newer JDK versions",
+      "matchDepNames": ["java-jdk"],
+      "enabled": false
+    },
+    {
+      "description": "Do not propose pre-releases (alpha, beta, rc)",
+      "matchPackageNames": ["*"],
+      "ignoreUnstable": true
+    }
+  ],
+  "gradle": {
+    "managerFilePatterns": [
+      "/(^|/)libs\\.versions\\.toml$/",
+      "/(^|/)build\\.gradle\\.kts$/"
+    ]
+  }
+}
