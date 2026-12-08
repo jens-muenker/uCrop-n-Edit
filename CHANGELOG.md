@@ -2,7 +2,7 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [5.0.0] - unreleased
+## [5.0.0] - 2026-12-07
 
 ### Changed (breaking)
 - The UI is completely rebuilt with Jetpack Compose. The view classes `UCropView`, `OverlayView`, `CropImageView`, `GestureCropImageView`, `TransformImageView`, `HorizontalProgressWheelView`, `AspectRatioTextView` and `ControlLayout` and all XML layouts are removed.

@@ -35,7 +35,13 @@
     {
       "description": "Update the Compose BOM only as a whole. Compose 1.13 requires compileSdk 37.1, raise compileSdk first",
       "groupName": "Compose",
-      "matchPackageNames": ["androidx.compose:compose-bom"]
+      "matchPackageNames": ["androidx.compose:compose-bom"],
+      "enabled": false
+    },
+    {
+      "description": "The build requires JDK 21 (toolchain), do not propose newer JDK versions",
+      "matchDepNames": ["java-jdk"],
+      "enabled": false
     },
     {
       "description": "Do not propose pre-releases (alpha, beta, rc)",
