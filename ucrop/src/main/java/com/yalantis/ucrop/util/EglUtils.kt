@@ -8,9 +8,8 @@ import android.util.Log
 /**
  * Created by Oleksii Shliama [https://github.com/shliama] on 9/8/16.
  */
-object EglUtils {
+internal object EglUtils {
     private const val TAG = "EglUtils"
-    @JvmStatic
     val maxTextureSize: Int
         get() = try {
             maxTextureEgl14

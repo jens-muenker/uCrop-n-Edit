@@ -1,0 +1,24 @@
+# Trivy configuration for reusable-trivy-fs.yml.
+# The scan fails on CRITICAL (forbidden license) and HIGH (restricted license).
+license:
+  forbidden:
+    - AGPL-1.0
+    - AGPL-3.0
+    - SSPL-1.0
+    - Commons-Clause
+    - CC-BY-NC-1.0
+    - CC-BY-NC-2.0
+    - CC-BY-NC-2.5
+    - CC-BY-NC-3.0
+    - CC-BY-NC-4.0
+    - CC-BY-NC-ND-4.0
+    - CC-BY-NC-SA-4.0
+  restricted:
+    - GPL-2.0-only
+    - GPL-2.0-or-later
+    - GPL-3.0-only
+    - GPL-3.0-or-later
+  ignored:
+    - GPL-2.0-with-classpath-exception
+    - LGPL-2.1-only
+    - LGPL-2.1-or-later

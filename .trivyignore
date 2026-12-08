@@ -1,0 +1,3 @@
+# Trivy ignore list: documented exceptions with an issue reference.
+# Format: CVE-ID  # issue, reason
+# License exceptions belong in trivy.yaml (license.ignored), not here.

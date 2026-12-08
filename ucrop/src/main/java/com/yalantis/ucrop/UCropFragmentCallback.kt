@@ -2,16 +2,16 @@ package com.yalantis.ucrop
 
 import com.yalantis.ucrop.UCropFragment.UCropResult
 
-interface UCropFragmentCallback {
+public interface UCropFragmentCallback {
     /**
      * Return loader status
      * @param showLoader
      */
-    fun loadingProgress(showLoader: Boolean)
+    public fun loadingProgress(showLoader: Boolean)
 
     /**
      * Return cropping result or error
      * @param result
      */
-    fun onCropFinish(result: UCropResult?)
+    public fun onCropFinish(result: UCropResult?)
 }

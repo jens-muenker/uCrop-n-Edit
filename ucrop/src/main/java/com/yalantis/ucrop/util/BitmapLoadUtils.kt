@@ -14,8 +14,6 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.WindowMetrics
 import androidx.exifinterface.media.ExifInterface
-import com.yalantis.ucrop.callback.BitmapLoadCallback
-import com.yalantis.ucrop.task.BitmapLoadTask
 import com.yalantis.ucrop.util.EglUtils.maxTextureSize
 import java.io.Closeable
 import java.io.IOException
@@ -26,21 +24,9 @@ import kotlin.math.sqrt
 /**
  * Created by Oleksii Shliama (https://github.com/shliama).
  */
-object BitmapLoadUtils {
+internal object BitmapLoadUtils {
     private const val TAG = "BitmapLoadUtils"
     private const val CONTENT_SCHEME: String = "content"
-
-    @JvmStatic
-    fun decodeBitmapInBackground(
-        context: Context,
-        uri: Uri,
-        outputUri: Uri,
-        requiredWidth: Int,
-        requiredHeight: Int,
-        loadCallback: BitmapLoadCallback?,
-    ) {
-        BitmapLoadTask(context, uri, outputUri, requiredWidth, requiredHeight, loadCallback!!).execute()
-    }
 
     fun transformBitmap(
         bitmap: Bitmap,
@@ -103,21 +89,6 @@ object BitmapLoadUtils {
         return inSampleSize
     }
 
-    fun getExifOrientation(
-        context: Context,
-        imageUri: Uri,
-    ): Int {
-        var orientation = ExifInterface.ORIENTATION_UNDEFINED
-        try {
-            val stream = context.contentResolver.openInputStream(imageUri) ?: return orientation
-            orientation = ImageHeaderParser(stream).orientation
-            close(stream)
-        } catch (e: IOException) {
-            Log.e(TAG, "getExifOrientation: $imageUri", e)
-        }
-        return orientation
-    }
-
     fun exifToDegrees(exifOrientation: Int): Int {
         val rotation: Int =
             when (exifOrientation) {
@@ -145,7 +116,6 @@ object BitmapLoadUtils {
      *
      * @return - max bitmap size in pixels.
      */
-    @JvmStatic
     fun calculateMaxBitmapSize(context: Context): Int {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
         val width: Int
@@ -201,10 +171,8 @@ object BitmapLoadUtils {
         return maxBitmapSize
     }
 
-    @JvmStatic
     fun hasContentScheme(uri: Uri): Boolean = CONTENT_SCHEME == uri.scheme
 
-    @JvmStatic
     fun close(c: Closeable?) {
         if (c != null) { // java.lang.IncompatibleClassChangeError: interface not implemented
             try {

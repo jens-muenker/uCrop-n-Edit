@@ -37,6 +37,49 @@
 
 ## Feature options
 
+#### Animated GIF:
+
+    options.setKeepGifAnimation(true/false)  
+
+Disabled by default. When enabled, crop, rotation, maximum size and filters are applied to every frame of an animated GIF, and the result is a GIF regardless of the compression format and quality.
+
+All following settings only apply when the animation is kept.
+
+| Option | Effect | Default |
+|--------|--------|---------|
+| `setGifPreviewAnimated(Boolean)` | play the animation in the editor | `false` |
+| `setGifPreviewMaxMemory(bytes)` | memory of the preview frames; above it the first frame is shown | 64 MB |
+| `setGifMaxFileSize(bytes)` | largest file edited as an animation | 32 MB |
+| `setGifMaxCanvasPixels(pixels)` | largest canvas edited as an animation | 4096 x 4096 |
+| `setGifOversizeBehavior(behavior)` | `FAIL` or `SAVE_FIRST_FRAME` for files above the limits | `FAIL` |
+| `setGifDithering(Boolean)` | smooth gradients when colors are reduced | `false` |
+| `setGifMaxColors(colors)` | colors per frame, 2 to 256 | 256 |
+| `setGifAlphaThreshold(alpha)` | pixels below become transparent, 0 to 255 | 128 |
+| `setGifSpeed(speed)` | playback speed | 1.0 |
+| `setGifLoopCount(count)` | 0 endless, n repetitions, `GIF_PLAY_ONCE` | as source |
+| `setGifFrameStep(step)` | keep only every n-th frame | 1 |
+
+#### Rotation-Feature:
+
+    options.setRotationEnabled(true/false)  
+
+Disabling removes the rotate tab and the rotation gesture. The orientation from EXIF is still applied.
+
+Single parts can be switched off on their own (all enabled by default). Without wheel and both buttons the rotate tab disappears.
+
+    options.setRotationWheelEnabled(true/false)  
+    options.setRotationQuarterTurnButtonEnabled(true/false)  
+    options.setRotationResetButtonEnabled(true/false)  
+    options.setRotationGestureEnabled(true/false)  
+
+#### Zoom-Feature:
+
+    options.setScaleEnabled(true/false)  
+    options.setScaleGestureEnabled(true/false)  
+    options.setDoubleTapZoomEnabled(true/false)  
+
+`setScaleEnabled(false)` removes the zoom tab, the pinch gesture and the double tap. The image is still scaled so that it fills the frame.
+
 ####  Brightness-Feature:
 
     options.setBrightnessEnabled(true/false)  
@@ -72,12 +115,15 @@
 
 ## Color palette
 
+Without any option the UI follows the system light/dark theme. Colors set here are used in both themes. Full guide: [docs/Theming.md](docs/Theming.md).
+
     options.setToolbarColor(Int);  
-    options.setStatusBarColor(Int);  
     options.setToolbarWidgetColor(Int);  
     options.setRootViewBackgroundColor(Int);  
     options.setActiveControlsWidgetColor(Int);  
     options.setWrapperControlsColor(Int);  
+    options.setTabBarColor(Int);  
+    options.setTabIconColor(Int);  
 
 
 ## Aspect ratio options

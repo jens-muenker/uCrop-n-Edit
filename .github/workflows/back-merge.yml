@@ -1,0 +1,101 @@
+# Back-merge main → develop as a pull request after every push to main (release, hotfix).
+# The PR sets develop to the next SNAPSHOT version. The run resolves conflicts in the version file itself;
+# all other conflicts abort and have to be merged manually.
+# Token: BACK_MERGE_TOKEN (fine-grained PAT, contents and pull requests write), otherwise GITHUB_TOKEN.
+# WHY a PAT is recommended: PRs created with GITHUB_TOKEN trigger no workflows, so PR Validation would not run.
+name: Back merge main to develop
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: back-merge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  back-merge:
+    name: back-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      branch: ${{ steps.merge.outputs.branch }}
+      version: ${{ steps.merge.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 0
+          token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Merge main into a back-merge branch and set SNAPSHOT
+        id: merge
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main develop
+
+          FILE=ucrop/build.gradle.kts
+          read_version() { git show "$1:$FILE" | sed -nE 's/^val publishVersion = "([^"]+)".*/\1/p'; }
+          DEV_NUM="$(read_version origin/develop)"; DEV_NUM="${DEV_NUM%-SNAPSHOT}"
+          MAIN_VERSION="$(read_version origin/main)"
+          IFS='.' read -r ma mi pa <<< "${MAIN_VERSION%-SNAPSHOT}"
+          MAIN_NEXT="${ma}.${mi}.$((pa + 1))"
+          # WHY the maximum: develop may already be ahead (e.g. after a hotfix on main), then the develop version stays.
+          TARGET="$(printf '%s\n%s\n' "$DEV_NUM" "$MAIN_NEXT" | sort -V | tail -n1)-SNAPSHOT"
+
+          BRANCH="chore/back-merge-${GITHUB_SHA::7}"
+          git switch -c "$BRANCH" origin/develop
+          git merge --no-ff --no-commit origin/main || true
+          UNRESOLVED=""
+          for f in $(git diff --name-only --diff-filter=U); do
+            if [ "$f" = "$FILE" ]; then
+              git checkout --ours -- "$f"
+              git add "$f"
+            else
+              UNRESOLVED="$UNRESOLVED $f"
+            fi
+          done
+          if [ -n "$UNRESOLVED" ]; then
+            git merge --abort
+            echo "Conflicts outside the version file, please merge manually:$UNRESOLVED" >&2
+            exit 1
+          fi
+
+          sed -i -E "s/^(val publishVersion = \").*(\")/\1${TARGET}\2/" "$FILE"
+          git add -A
+          if git diff --staged --quiet && ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+            echo "develop already contains main and is at $TARGET, no PR needed"
+            exit 0
+          fi
+          git commit -m "chore: back-merge main into develop (${GITHUB_SHA::7}), develop at $TARGET"
+          git push origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "version=$TARGET" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request to develop
+        if: steps.merge.outputs.branch != ''
+        uses: actions/github-script@v9
+        env:
+          BRANCH: ${{ steps.merge.outputs.branch }}
+          VERSION: ${{ steps.merge.outputs.version }}
+        with:
+          github-token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          script: |
+            const { BRANCH, VERSION } = process.env;
+            const { data: pr } = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head: BRANCH,
+              base: 'develop',
+              title: `chore: back-merge main → develop (${context.sha.slice(0, 7)})`,
+              body: `Back-merge of \`main\` into \`develop\` after push ${context.sha.slice(0, 7)}.\n\n\`develop\` is at \`${VERSION}\` afterwards.`,
+            });
+            core.summary.addLink(`PR #${pr.number}`, pr.html_url);
+            await core.summary.write();
