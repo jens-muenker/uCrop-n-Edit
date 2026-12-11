@@ -2,6 +2,14 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [5.0.1] - 2026-12-10
+
+### Changed
+- Updated the Android Gradle Plugin to 9.5.3, Gradle to 9.9.3, Kotlin and the Compose compiler plugin to 2.5.0 and MockK to 1.14.13.
+
+### Fixed
+- The release workflow no longer fails when the GitHub release already exists.
+
 ## [5.0.0] - 2026-12-07
 
 ### Changed (breaking)

@@ -9,7 +9,7 @@ plugins {
 /** Maven coordinates for JitPack. The version is raised here for releases (see the ucrop-git-flow skill). */
 val publishGroupId = "com.github.jens-muenker"
 val publishArtifactId = "ucropnedit"
-val publishVersion = "5.0.1-SNAPSHOT"
+val publishVersion = "5.0.2-SNAPSHOT"
 
 android {
     namespace = "com.yalantis.ucrop"
