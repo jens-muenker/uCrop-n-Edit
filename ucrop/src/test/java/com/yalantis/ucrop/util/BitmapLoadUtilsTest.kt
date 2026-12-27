@@ -78,6 +78,7 @@ class BitmapLoadUtilsTest {
         val rotated = BitmapLoadUtils.transformBitmap(bitmap, Matrix().apply { postRotate(90f) })
         assertEquals(40, rotated.width)
         assertEquals(60, rotated.height)
+        assertTrue(bitmap.isRecycled)
     }
 
     @Test

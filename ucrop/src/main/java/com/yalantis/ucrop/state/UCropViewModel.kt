@@ -79,6 +79,7 @@ internal class UCropViewModel(
     private var sharpenJob: Job? = null
     private var animationPreviewJob: Job? = null
     private var isPlaying = false
+    private var previewsAllowed = true
     private var items: List<AspectItem> = aspectItems
 
     init {
@@ -299,6 +300,27 @@ internal class UCropViewModel(
         }
     }
 
+    /**
+     * The UI is hidden: stops the animated preview and drops its frames, which are by far the largest
+     * memory that can be created again.
+     */
+    fun releasePreviewMemory() {
+        previewsAllowed = false
+        if (animationPreviewJob?.isActive != true) return
+        animationPreviewJob?.cancel()
+        isPlaying = false
+        loaded?.bitmap?.let { still -> _state.update { it.copy(image = still.asImageBitmap()) } }
+    }
+
+    /** The UI is visible again: rebuilds what [releasePreviewMemory] dropped. */
+    fun restorePreviewMemory() {
+        if (previewsAllowed) return
+        previewsAllowed = true
+        val image = loaded ?: return
+        scheduleSharpnessPreview()
+        startAnimatedPreview(image)
+    }
+
     private fun load() {
         val input = options.inputUri
         val output = options.outputUri
@@ -372,7 +394,7 @@ internal class UCropViewModel(
     /** Plays the animation instead of the still image, if the settings ask for it. */
     private fun startAnimatedPreview(image: LoadedImage) {
         val gif = options.gif
-        if (!gif.keepAnimation || !gif.previewAnimated) return
+        if (!gif.keepAnimation || !gif.previewAnimated || !previewsAllowed) return
         animationPreviewJob =
             viewModelScope.launch {
                 val frames = animationSource.load(image, gif)

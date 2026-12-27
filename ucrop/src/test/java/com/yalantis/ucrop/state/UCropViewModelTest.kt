@@ -427,4 +427,43 @@ class UCropViewModelTest {
         assertTrue(UCropUiState.allowsRotate(UCropActivity.ROTATE) && UCropUiState.allowsRotate(UCropActivity.ALL))
         assertFalse(UCropUiState.allowsRotate(UCropActivity.NONE))
     }
+
+    @Test
+    fun `preview frames are released in the background and rebuilt on return`() =
+        runTest(mainRule.dispatcher) {
+            var loads = 0
+            val gif = GifSettings(keepAnimation = true, previewAnimated = true)
+            val source = FakeImageSource()
+            val vm =
+                UCropViewModel(options { it.copy(gif = gif) }, source, FakeImageCropper(), { 1024 }, defaults, mainRule.dispatcher) { _, _ ->
+                    loads++
+                    previewFrames
+                }
+            val shown = { vm.state.value.image?.asAndroidBitmap() }
+            val observer = launch { vm.state.collect {} }
+            advanceTimeBy(50)
+            assertSame(previewFrames[0].bitmap, shown())
+            vm.releasePreviewMemory()
+            advanceTimeBy(500)
+            assertTrue(previewFrames.none { it.bitmap === shown() })
+            assertNotNull(shown())
+            vm.restorePreviewMemory()
+            vm.restorePreviewMemory()
+            advanceTimeBy(50)
+            assertSame(previewFrames[0].bitmap, shown())
+            assertEquals(2, loads)
+            observer.cancel()
+            vm.releasePreviewMemory()
+        }
+
+    @Test
+    fun `no preview is loaded while the app is in the background`() =
+        runTest(mainRule.dispatcher) {
+            val vm = animatedViewModel(GifSettings(keepAnimation = true, previewAnimated = true))
+            vm.releasePreviewMemory()
+            val observer = launch { vm.state.collect {} }
+            advanceUntilIdle()
+            assertTrue(previewFrames.none { it.bitmap === vm.state.value.image?.asAndroidBitmap() })
+            observer.cancel()
+        }
 }

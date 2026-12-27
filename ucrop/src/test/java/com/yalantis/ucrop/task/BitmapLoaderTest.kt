@@ -1,5 +1,6 @@
 package com.yalantis.ucrop.task
 
+import com.yalantis.ucrop.util.BitmapLoadUtils
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -162,4 +163,27 @@ class BitmapLoaderTest {
             .message("test")
             .body(body.toResponseBody("image/png".toMediaType()))
             .build()
+
+    @Test
+    fun `running out of memory while rotating loads a smaller picture that is still rotated`() =
+        runTest {
+            var attempts = 0
+            val rotating =
+                BitmapLoader(context, transform = { bitmap, matrix ->
+                    if (attempts++ == 0) throw OutOfMemoryError("test")
+                    BitmapLoadUtils.transformBitmap(bitmap, matrix)
+                })
+            val result = rotating.load(Uri.fromFile(jpegFile(120, 80, ExifInterface.ORIENTATION_ROTATE_90)), output(), 4096)
+            assertEquals(40, result.bitmap.width)
+            assertEquals(60, result.bitmap.height)
+        }
+
+    @Test
+    fun `persistently missing memory is reported instead of a wrongly oriented picture`() =
+        runTest {
+            val failing = BitmapLoader(context, transform = { _, _ -> throw OutOfMemoryError("test") })
+            val input = Uri.fromFile(jpegFile(120, 80, ExifInterface.ORIENTATION_ROTATE_90))
+            val result = runCatching { failing.load(input, output(), 4096) }
+            assertTrue(result.exceptionOrNull() is OutOfMemoryError)
+        }
 }

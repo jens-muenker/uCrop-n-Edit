@@ -91,8 +91,10 @@ internal object CropMath {
         val scaleY = bitmapHeight / currentImageRect.height
         var offsetX = ((cropRect.left - currentImageRect.left) * scaleX).toInt()
         var offsetY = ((cropRect.top - currentImageRect.top) * scaleY).toInt()
-        var width = (cropRect.width * scaleX).toInt()
-        var height = (cropRect.height * scaleY).toInt()
+        // The image is scaled uniformly; a single rounded factor keeps the aspect ratio of the frame.
+        val scale = min(scaleX, scaleY)
+        var width = (cropRect.width * scale).roundToInt()
+        var height = (cropRect.height * scale).roundToInt()
 
         offsetX = max(0, offsetX)
         offsetY = max(0, offsetY)
