@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -76,6 +77,9 @@ internal fun ControlRail(
         BoxWithConstraints(Modifier.fillMaxHeight()) {
             val labeledHeight = ICON_ITEM_HEIGHT + LABEL_HEIGHT * LocalDensity.current.fontScale
             val showLabels = maxHeight >= labeledHeight * tabs.size + RAIL_PADDING * 2
+            val itemHeight = if (showLabels) labeledHeight else ICON_ITEM_HEIGHT
+            // Includes the padding, otherwise the indicator would be cut off at the edge of the scroll area.
+            val itemArea = with(LocalDensity.current) { Rect(0f, -RAIL_PADDING.toPx(), 0f, (itemHeight + RAIL_PADDING).toPx()) }
             val scrollState = rememberScrollState()
             Column(
                 Modifier.fillMaxHeight().verticalScroll(scrollState).padding(vertical = RAIL_PADDING),
@@ -86,12 +90,12 @@ internal fun ControlRail(
                     val label = stringResource(tab.labelRes())
                     val requester = remember { BringIntoViewRequester() }
                     // The scroll range is only known after the first layout; an earlier request would have no effect.
-                    LaunchedEffect(isSelected, scrollState.maxValue) { if (isSelected) requester.bringIntoView() }
+                    LaunchedEffect(isSelected, scrollState.maxValue) { if (isSelected) requester.bringIntoView(itemArea) }
                     NavigationRailItem(
                         selected = isSelected,
                         onClick = { onSelect(tab) },
                         icon = { Icon(painterResource(tab.iconRes()), contentDescription = label.takeUnless { showLabels }) },
-                        modifier = Modifier.bringIntoViewRequester(requester).height(if (showLabels) labeledHeight else ICON_ITEM_HEIGHT),
+                        modifier = Modifier.bringIntoViewRequester(requester).height(itemHeight),
                         label = if (showLabels) ({ Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }) else null,
                         colors = colors,
                     )

@@ -9,12 +9,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yalantis.ucrop.state.ControlTab
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,5 +67,15 @@ class ControlRailTest {
         show(200.dp)
         rule.waitForIdle()
         rule.description("Sharpness").assertIsDisplayed()
+    }
+
+    @Test
+    fun `scrolling to the selected tab leaves room for its indicator`() {
+        selected = ControlTab.Sharpness
+        show(200.dp)
+        rule.waitForIdle()
+        // 4 dp padding of the rail and 4 dp for the indicator, which is taller than the item.
+        val bottom = rule.description("Sharpness").getUnclippedBoundsInRoot().bottom
+        assertTrue("bottom is $bottom", bottom <= 192.dp)
     }
 }
