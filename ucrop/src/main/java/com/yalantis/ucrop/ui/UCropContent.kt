@@ -1,36 +1,31 @@
 package com.yalantis.ucrop.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.yalantis.ucrop.R
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.UCropUiState
+import com.yalantis.ucrop.state.visibleTabs
 
 /**
- * Content of the crop screen without logic: toolbar (optional), image area and bottom controls.
+ * Content of the crop screen without logic: toolbar (optional), image area and controls.
  *
- * While loading or cropping, an invisible layer intercepts all touches (like the former blocking
- * view).
+ * The controls are below or beside the image, see [ControlsPlacement]. The size of this element decides,
+ * not the window, because the fragment can be embedded in a part of the window.
  *
  * @param state visible state
  * @param options settings
  * @param actions receiver of the events
  * @param showToolbar `false` if the host provides the toolbar itself (fragment)
  * @param modifier modifier of the element
+ * @param onStatusBarColorChange reports the color behind the status bar, which depends on the placement
  */
 @Composable
 internal fun UCropContent(
@@ -39,37 +34,28 @@ internal fun UCropContent(
     actions: UCropActions,
     showToolbar: Boolean,
     modifier: Modifier = Modifier,
+    onStatusBarColorChange: (Color) -> Unit = {},
 ) {
     val palette = rememberPalette(options)
-    Column(modifier.fillMaxSize().background(palette.root)) {
-        if (showToolbar) UCropToolbar(options, state.isBusy, actions.onCancel, actions.onCrop)
-        Box(Modifier.weight(1f).fillMaxSize()) {
-            if (state.image == null) {
-                Icon(
-                    painterResource(R.drawable.ucrop_vector_ic_crop),
-                    contentDescription = null,
-                    modifier = Modifier.size(200.dp).align(Alignment.Center),
-                    tint = palette.logo,
-                )
-            }
-            Box(Modifier.fillMaxSize().padding(IMAGE_PADDING)) {
-                CropImage(state, actions)
-            }
-            CropOverlay(state.cropRect, options, IMAGE_PADDING, actions)
-            if (state.isBusy) {
-                Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } })
-                CircularProgressIndicator(Modifier.align(Alignment.Center), color = palette.active)
-            }
-        }
-        if (options.showBottomControls) {
-            ControlPanel(state, options, actions)
+    val hasControls = options.showBottomControls && visibleTabs(options).isNotEmpty()
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.root)) {
+        val placement = if (hasControls) ControlsPlacement.of(maxWidth, maxHeight) else ControlsPlacement.Bottom
+        val statusBarColor = if (placement == ControlsPlacement.Side) palette.root else palette.toolbar
+        LaunchedEffect(statusBarColor) { onStatusBarColorChange(statusBarColor) }
+        when (placement) {
+            ControlsPlacement.Side -> SideCropLayout(state, options, actions, showToolbar, ControlsPlacement.panelWidth(maxWidth))
+            ControlsPlacement.Bottom ->
+                Column(Modifier.fillMaxSize()) {
+                    if (showToolbar) UCropToolbar(options, state.isBusy, actions.onCancel, actions.onCrop)
+                    CropArea(state, options, actions, Modifier.weight(1f).fillMaxWidth())
+                    if (hasControls) ControlPanel(state, options, actions)
+                }
         }
     }
 }
 
-private val IMAGE_PADDING = 16.dp
-
 @Preview
+@Preview(widthDp = 923, heightDp = 411)
 @Composable
 private fun UCropContentPreview() {
     UCropContent(UCropUiState(isLoading = false), UCropOptions(null, null), UCropActions(), showToolbar = true)

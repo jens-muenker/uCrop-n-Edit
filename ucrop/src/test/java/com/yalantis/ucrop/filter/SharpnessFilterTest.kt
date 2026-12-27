@@ -52,6 +52,21 @@ class SharpnessFilterTest {
     }
 
     @Test
+    fun `the checkpoint runs before every row and can abort the computation`() {
+        var rows = 0
+        SharpnessFilter.apply(IntArray(6) { gray(100) }, 2, 3, 1f) { rows++ }
+        assertEquals(3, rows)
+        var started = 0
+        assertThrows(IllegalStateException::class.java) {
+            SharpnessFilter.apply(IntArray(6), 2, 3, 1f) {
+                started++
+                error("cancelled")
+            }
+        }
+        assertEquals(1, started)
+    }
+
+    @Test
     fun `empty area and too small array`() {
         assertEquals(0, SharpnessFilter.apply(IntArray(0), 0, 0, 1f).size)
         assertThrows(IllegalArgumentException::class.java) { SharpnessFilter.apply(IntArray(3), 2, 2, 1f) }

@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.yalantis.ucrop.R
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.ControlTab
@@ -120,33 +119,11 @@ private fun RotateControls(
         if (options.rotationWheelEnabled) {
             WheelWithValue(ControlTab.Rotate, state, active, line, actions, Modifier.weight(1f))
         } else {
-            Text(valueText(ControlTab.Rotate, state), Modifier.weight(1f), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(valueText(ControlTab.Rotate, state), Modifier.weight(1f), color = active, fontSize = COMPACT_VALUE_SIZE, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
         if (options.quarterTurnButtonEnabled) {
             RoundButton(R.drawable.ucrop_ic_angle, stringResource(R.string.ucrop_rotate), line, { actions.onRotateBy(90f) })
         }
-    }
-}
-
-@Composable
-private fun WheelWithValue(
-    tab: ControlTab,
-    state: UCropUiState,
-    active: Color,
-    line: Color,
-    actions: UCropActions,
-    modifier: Modifier,
-) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(valueText(tab, state), color = active, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        ProgressWheel(
-            description = stringResource(tab.labelRes()),
-            middleLineColor = active,
-            lineColor = line,
-            onScrollStart = actions.onInteractionStart,
-            onScroll = { actions.onWheelScroll(tab, it) },
-            onScrollEnd = actions.onWheelEnd,
-        )
     }
 }
 

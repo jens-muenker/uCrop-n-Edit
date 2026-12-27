@@ -12,11 +12,13 @@ import androidx.activity.viewModels
 import androidx.annotation.IntDef
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.UCropViewModel
 import com.yalantis.ucrop.state.UCropViewModelFactory
 import com.yalantis.ucrop.ui.UCropPalette
 import com.yalantis.ucrop.ui.UCropScreen
+import androidx.compose.ui.graphics.Color as ComposeColor
 
 /**
  * Activity that crops and edits an image.
@@ -40,7 +42,7 @@ public class UCropActivity : ComponentActivity() {
         enableEdgeToEdge(
             SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { resources ->
                 val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-                ColorUtils.calculateLuminance(UCropPalette.resolve(options, night).toolbar.toArgb()) < DARK_LUMINANCE
+                isDark(UCropPalette.resolve(options, night).toolbar)
             },
             SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
@@ -55,9 +57,14 @@ public class UCropActivity : ComponentActivity() {
                     finish()
                 },
                 onCancel = { finish() },
+                onStatusBarColorChange = {
+                    WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !isDark(it)
+                },
             )
         }
     }
+
+    private fun isDark(color: ComposeColor): Boolean = ColorUtils.calculateLuminance(color.toArgb()) < DARK_LUMINANCE
 
     public companion object {
         /** Default compression quality. */

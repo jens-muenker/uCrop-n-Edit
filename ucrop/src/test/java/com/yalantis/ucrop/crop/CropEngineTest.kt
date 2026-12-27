@@ -2,6 +2,7 @@ package com.yalantis.ucrop.crop
 
 import com.yalantis.ucrop.geometry.FRect
 import com.yalantis.ucrop.geometry.Transform2D
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -169,6 +170,59 @@ class CropEngineTest {
         assertEquals(15f, e.currentAngle, delta)
         assertTrue(e.isImageWrapCropBounds())
     }
+
+    @Test
+    fun `rotating the device keeps the selected part of the image`() {
+        val e = engine()
+        e.zoomInImage(e.currentScale * 2f)
+        e.postTranslate(60f, -30f)
+        e.postRotate(10f)
+        val before = e.selection()
+        e.layout(900, 300)
+        assertSelection(before, e)
+        assertEquals(FRect(150f, 0f, 750f, 300f), e.cropRect)
+        e.layout(400, 400)
+        assertSelection(before, e)
+    }
+
+    @Test
+    fun `an untouched image still fills the frame after rotating the device`() {
+        val e = engine()
+        e.layout(900, 300)
+        assertEquals(0.6f, e.currentScale, delta)
+        assertEquals(150f, e.transform.tx, delta)
+        assertEquals(0f, e.transform.ty, delta)
+        assertTrue(e.isImageWrapCropBounds())
+    }
+
+    @Test
+    fun `a freely dragged frame keeps its selection and only grows with a new size`() {
+        val e = engine()
+        e.setCropRect(FRect(100f, 150f, 250f, 250f))
+        val before = e.selection()
+        e.layout(400, 400)
+        assertEquals(FRect(100f, 150f, 250f, 250f), e.cropRect)
+        e.layout(900, 300)
+        assertEquals(1.5f, e.cropRect.width / e.cropRect.height, delta)
+        assertSelection(before, e)
+    }
+
+    /** Corners of the frame in coordinates of the image, i.e. the part of the image that would be cropped. */
+    private fun CropEngine.selection(): FloatArray {
+        val t = transform
+        val determinant = t.a * t.d - t.b * t.c
+        return cropRect.corners().toList().chunked(2).flatMap { (x, y) ->
+            val dx = x - t.tx
+            val dy = y - t.ty
+            listOf((t.d * dx - t.c * dy) / determinant, (t.a * dy - t.b * dx) / determinant)
+        }.toFloatArray()
+    }
+
+    /** Compares selections with a tolerance of one image pixel, as the frame is rounded to screen pixels. */
+    private fun assertSelection(
+        expected: FloatArray,
+        engine: CropEngine,
+    ) = assertArrayEquals(expected, engine.selection(), 1f)
 
     @Test
     fun `doubleTapTargetScale grows by factors and ends at the maximum`() {

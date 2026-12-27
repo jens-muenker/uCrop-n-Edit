@@ -20,9 +20,10 @@
                 android:resource="@xml/file_provider_paths" />
         </provider>
 
+        <!-- Handles rotation itself: the settings and the crop fragment only exist in the running activity. -->
         <activity
             android:name=".SampleActivity"
-            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -31,9 +32,7 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ResultActivity"
-            android:screenOrientation="portrait" />
+        <activity android:name=".ResultActivity" />
 
     </application>
 

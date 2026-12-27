@@ -590,7 +590,9 @@ public class UCrop private constructor(
         }
 
         /**
-         * Largest canvas that is edited as an animation (4096 x 4096 by default).
+         * Largest canvas that is edited as an animation (4096 x 4096 by default). The memory of the app
+         * limits the canvas as well: on a heap of 192 MB to about 2896 x 2896. Larger files follow
+         * [setGifOversizeBehavior].
          *
          * @param pixels width times height, values of 0 or less restore the default
          */

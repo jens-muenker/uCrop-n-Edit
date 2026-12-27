@@ -15,6 +15,8 @@ internal object SharpnessFilter {
      * @param width width in pixels
      * @param height height in pixels
      * @param amount strength, 0 leaves the image unchanged
+     * @param checkpoint called before every row; throwing from it aborts the computation, which lets a
+     * cancelled caller stop early
      * @return new, sharpened pixel array
      */
     fun apply(
@@ -22,12 +24,14 @@ internal object SharpnessFilter {
         width: Int,
         height: Int,
         amount: Float,
+        checkpoint: () -> Unit = {},
     ): IntArray {
         require(pixels.size >= width * height) { "Pixel array is smaller than width times height" }
         if (amount == 0f || width == 0 || height == 0) return pixels.copyOf()
         val out = IntArray(width * height)
         val center = 1f + 4f * amount
         for (y in 0 until height) {
+            checkpoint()
             val up = maxOf(y - 1, 0) * width
             val down = minOf(y + 1, height - 1) * width
             val row = y * width
@@ -66,4 +70,16 @@ internal object SharpnessFilter {
     }
 
     private const val ALPHA_MASK = 0xFF000000.toInt()
+}
+
+/** Signature of [SharpnessFilter.apply], so that tests can replace the computation. */
+internal fun interface Sharpener {
+    /** See [SharpnessFilter.apply]. */
+    fun apply(
+        pixels: IntArray,
+        width: Int,
+        height: Int,
+        amount: Float,
+        checkpoint: () -> Unit,
+    ): IntArray
 }

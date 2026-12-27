@@ -2,6 +2,29 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Side layout for landscape and large tablets, following Material 3 Expressive: the tabs move into a navigation rail and toolbar and controls into a panel next to the image, so the image uses the full height. The library chooses the layout by the size of its own area; portrait on phones is unchanged (#69).
+
+### Changed
+- The library no longer ships a rule that keeps all of its classes, and its release build is not minified, so R8 can shrink it together with the app (#68).
+- `activity-compose`, `fragment-ktx` and `okhttp` are published as `api` dependencies because the public API uses their types (#68).
+- `ui-tooling-preview` is no longer a dependency of the published library (#68).
+- The library ships a baseline profile (#68).
+- The icons `ucrop_ic_angle` and `ucrop_ic_done` are vector drawables instead of PNG files (#68).
+
+### Fixed
+- Moving the sharpness wheel could crash with an `OutOfMemoryError`. The preview now computes one picture at a time and keeps the previous one if the memory is not sufficient (#67).
+- Saving a large animated GIF could run out of memory. The canvas limit now also follows the memory of the app, and larger files follow `GifOversizeBehavior` (#68).
+- Every gesture frame recomposed the whole crop screen (#68).
+- Running out of memory while applying the EXIF rotation led to a wrongly oriented image; a smaller picture is loaded instead (#68).
+- The frames of the animated preview stayed in memory while the app was in the background (#68).
+- The result is written through a temporary file instead of being encoded in memory (#68).
+- A crop with a fixed aspect ratio could be one pixel off, for example 1331 x 1332 for 1:1 (#68).
+- Rotating the device or resizing the window keeps the selected part of the image. Previously the image was not mapped along with the frame. Apps no longer need to lock the orientation of `UCropActivity` (#69).
+- The toolbar keeps clear of a display cutout at the side (#69).
+
 ## [5.0.1] - 2026-12-10
 
 ### Changed
