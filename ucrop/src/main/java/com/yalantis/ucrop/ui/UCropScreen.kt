@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.UCropOutcome
@@ -22,6 +23,7 @@ import com.yalantis.ucrop.state.UCropViewModel
  * @param onOutcome called once as soon as result or error are known
  * @param onCancel cancel selected
  * @param modifier modifier of the element
+ * @param onStatusBarColorChange reports the color behind the status bar so that its icons stay readable
  */
 @Composable
 internal fun UCropScreen(
@@ -31,6 +33,7 @@ internal fun UCropScreen(
     onOutcome: (UCropOutcome) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    onStatusBarColorChange: (Color) -> Unit = {},
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val actions =
@@ -55,6 +58,6 @@ internal fun UCropScreen(
         }
     LaunchedEffect(state.outcome) { state.outcome?.let(onOutcome) }
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        UCropContent(state, options, actions, showToolbar, modifier)
+        UCropContent(state, options, actions, showToolbar, modifier, onStatusBarColorChange)
     }
 }
