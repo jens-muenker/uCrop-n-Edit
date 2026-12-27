@@ -2,12 +2,16 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [6.0.0] - unreleased
+
+### Changed (breaking)
+- The minimum SDK is API 24 (Android 7.0, previously 23), which `androidx.core` 1.20 requires (#65).
 
 ### Added
 - Side layout for landscape and large tablets, following Material 3 Expressive: the tabs move into a navigation rail and toolbar and controls into a panel next to the image, so the image uses the full height. The library chooses the layout by the size of its own area; portrait on phones is unchanged (#69).
 
 ### Changed
+- Updated `androidx.core:core-ktx` to 1.20.0 (#65).
 - The library no longer ships a rule that keeps all of its classes, and its release build is not minified, so R8 can shrink it together with the app (#68).
 - `activity-compose`, `fragment-ktx` and `okhttp` are published as `api` dependencies because the public API uses their types (#68).
 - `ui-tooling-preview` is no longer a dependency of the published library (#68).
