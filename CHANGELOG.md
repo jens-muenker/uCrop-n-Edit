@@ -2,6 +2,15 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Side layout for landscape and large tablets, following Material 3 Expressive: the tabs move into a navigation rail and toolbar and controls into a panel next to the image, so the image uses the full height. The library chooses the layout by the size of its own area; portrait on phones is unchanged (#69).
+
+### Fixed
+- Rotating the device or resizing the window keeps the selected part of the image. Previously the image was not mapped along with the frame. Apps no longer need to lock the orientation of `UCropActivity` (#69).
+- The toolbar keeps clear of a display cutout at the side (#69).
+
 ## [5.0.1] - 2026-12-10
 
 ### Changed
