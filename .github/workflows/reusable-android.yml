@@ -30,6 +30,9 @@ jobs:
       # WHY a single call: Gradle compiles what lint, build and tests need in one go and starts only once.
       - name: Lint, build, unit tests and coverage gate
         run: ./gradlew :ucrop:lintDebug :ucrop:assembleDebug :sample:assembleActivityDebug :ucrop:testDebugUnitTest :ucrop:jacocoTestCoverageVerification --stacktrace
+      # WHY a release build: R8 and the published variant differ from debug and would otherwise break unnoticed.
+      - name: Release build
+        run: ./gradlew :ucrop:assembleRelease :sample:assembleActivityRelease --stacktrace
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7
