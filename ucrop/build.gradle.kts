@@ -9,14 +9,14 @@ plugins {
 /** Maven coordinates for JitPack. The version is raised here for releases (see the ucrop-git-flow skill). */
 val publishGroupId = "com.github.jens-muenker"
 val publishArtifactId = "ucropnedit"
-val publishVersion = "5.0.2-SNAPSHOT"
+val publishVersion = "6.0.0-SNAPSHOT"
 
 android {
     namespace = "com.yalantis.ucrop"
     compileSdk = 37
 
     defaultConfig {
-        minSdk = 23
+        minSdk = 24
         consumerProguardFiles("proguard-consumer-rules.pro")
         vectorDrawables.useSupportLibrary = true
         aarMetadata {

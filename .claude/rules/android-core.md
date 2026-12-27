@@ -18,7 +18,7 @@ paths:
 - Networking: **OkHttp** only for loading remote images.
 - DI: **no DI framework**. The library forces neither Hilt nor Koin on its users. Dependencies are passed via constructor (dispatcher, client) with sensible defaults.
 - Architecture: **UDF** with a ViewModel and pure state holders. Logic (matrix, geometry, filters) lives in classes without Android imports so that it runs as plain JVM tests.
-- Java 21 (toolchain), `minSdk 23`.
+- Java 21 (toolchain), `minSdk 24`.
 
 ## Public API (MUST)
 
