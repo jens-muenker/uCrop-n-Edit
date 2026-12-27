@@ -86,8 +86,9 @@ internal class CropEngine(
     /**
      * Sets the size of the crop area and realigns frame and image.
      *
-     * On the first call the image is centered. On later size changes (device rotation) the user's
-     * editing is kept while the frame and the scale limits are adjusted.
+     * On the first call the image is centered. On later size changes (device rotation) the image is mapped
+     * with the same factor and center as the frame, so the selected part of the image stays the same.
+     * Without a size change the frame is left alone, which keeps a freely dragged frame.
      *
      * @param width width in pixels
      * @param height height in pixels
@@ -97,17 +98,35 @@ internal class CropEngine(
         height: Int,
     ) {
         if (width <= 0 || height <= 0) return
-        val firstLayout = !isLaidOut
+        val sizeChanged = width != viewportWidth || height != viewportHeight
         viewportWidth = width
         viewportHeight = height
-        cropRect = fitRect(width, height, targetAspectRatio)
-        calculateImageScaleBounds()
-        if (firstLayout) {
+        if (!isLaidOut) {
+            cropRect = fitRect(width, height, targetAspectRatio)
+            calculateImageScaleBounds()
             setupInitialImagePosition()
             isLaidOut = true
-        } else {
-            computeWrapPlan(force = true)?.let { applyWrapPlan(it) }
+            return
         }
+        if (sizeChanged) moveFrameWithImage(fitRect(width, height, targetAspectRatio))
+        calculateImageScaleBounds()
+        // The frame is rounded to whole pixels and may exceed the image by a fraction of a pixel.
+        computeWrapPlan()?.let { applyWrapPlan(it) }
+    }
+
+    /**
+     * Replaces the frame and maps the image so that it keeps its position relative to the frame.
+     *
+     * @param target new frame with the same aspect ratio as the current one
+     */
+    private fun moveFrameWithImage(target: FRect) {
+        val previous = cropRect
+        cropRect = target
+        if (previous.isEmpty || target.isEmpty) return
+        transform =
+            transform
+                .postTranslate(target.centerX - previous.centerX, target.centerY - previous.centerY)
+                .postScale(target.width / previous.width, target.centerX, target.centerY)
     }
 
     /**

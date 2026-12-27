@@ -89,6 +89,8 @@ internal class UCropViewModel(
     /**
      * Reports the size of the crop area in pixels.
      *
+     * A running animation is stopped because its target is given in coordinates of the previous size.
+     *
      * @param width width
      * @param height height
      */
@@ -96,8 +98,10 @@ internal class UCropViewModel(
         width: Int,
         height: Int,
     ) {
+        if (width == viewportWidth && height == viewportHeight) return
         viewportWidth = width
         viewportHeight = height
+        animationJob?.cancel()
         engine?.let {
             it.layout(width, height)
             publish()
