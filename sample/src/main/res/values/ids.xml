@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fixed id, so that the FragmentManager can restore the crop fragment into its container. -->
+    <item name="crop_fragment_container" type="id" />
+</resources>
