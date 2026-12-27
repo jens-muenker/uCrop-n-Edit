@@ -12,6 +12,7 @@ All changes of this project are listed in this file. The format follows [Keep a 
 - The icons `ucrop_ic_angle` and `ucrop_ic_done` are vector drawables instead of PNG files (#68).
 
 ### Fixed
+- Moving the sharpness wheel could crash with an `OutOfMemoryError`. The preview now computes one picture at a time and keeps the previous one if the memory is not sufficient (#67).
 - Saving a large animated GIF could run out of memory. The canvas limit now also follows the memory of the app, and larger files follow `GifOversizeBehavior` (#68).
 - Every gesture frame recomposed the whole crop screen (#68).
 - Running out of memory while applying the EXIF rotation led to a wrongly oriented image; a smaller picture is loaded instead (#68).
