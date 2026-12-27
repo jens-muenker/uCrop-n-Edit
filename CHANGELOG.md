@@ -2,6 +2,11 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [5.0.2] - unreleased
+
+### Fixed
+- Moving the sharpness wheel could crash with an `OutOfMemoryError`. The preview now computes one picture at a time and keeps the previous one if the memory is not sufficient (#67).
+
 ## [5.0.1] - 2026-12-10
 
 ### Changed

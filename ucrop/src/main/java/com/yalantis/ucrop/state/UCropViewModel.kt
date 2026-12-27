@@ -1,11 +1,13 @@
 package com.yalantis.ucrop.state
 
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yalantis.ucrop.crop.CropEngine
+import com.yalantis.ucrop.filter.Sharpener
 import com.yalantis.ucrop.filter.SharpnessFilter
 import com.yalantis.ucrop.geometry.FRect
 import com.yalantis.ucrop.model.AspectRatio
@@ -22,6 +24,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +46,7 @@ import kotlinx.coroutines.withContext
  * @property maxBitmapSize returns the largest edge length of the loaded image
  * @property defaultAspectRatios list of aspect ratios if the settings contain none
  * @property computeDispatcher dispatcher for the sharpness preview
+ * @property sharpener computes the sharpness preview
  * @property animationSource loads the frames of the animated preview
  */
 internal class UCropViewModel(
@@ -52,6 +56,7 @@ internal class UCropViewModel(
     private val maxBitmapSize: () -> Int,
     private val defaultAspectRatios: List<AspectRatio>,
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val sharpener: Sharpener = Sharpener(SharpnessFilter::apply),
     private val animationSource: AnimationSource = AnimationSource { _, _ -> emptyList() },
 ) : ViewModel() {
     private val aspectItems: List<AspectItem> =
@@ -77,6 +82,7 @@ internal class UCropViewModel(
     private var viewportHeight = 0
     private var animationJob: Job? = null
     private var sharpenJob: Job? = null
+    private val sharpnessAmount = MutableStateFlow(0f)
     private var animationPreviewJob: Job? = null
     private var isPlaying = false
     private var items: List<AspectItem> = aspectItems
@@ -269,6 +275,8 @@ internal class UCropViewModel(
         if (current.isBusy) return
         animationJob?.cancel()
         animationPreviewJob?.cancel()
+        // Saving needs the memory, and it applies the filters itself.
+        sharpenJob?.cancel()
         e.computeWrapPlan(force = false)?.let { e.applyWrapPlan(it) }
         publish()
         _state.update { it.copy(isCropping = true) }
@@ -388,39 +396,52 @@ internal class UCropViewModel(
         while (true) {
             _state.subscriptionCount.first { it > 0 }
             val frame = frames[index]
-            val shown = sharpened(frame.bitmap, _state.value.filters.sharpness)
+            val shown = sharpened(frame.bitmap, _state.value.filters.sharpness) ?: frame.bitmap
             _state.update { it.copy(image = shown.asImageBitmap()) }
             delay(frame.delayMillis)
             index = (index + 1) % frames.size
         }
     }
 
-    /** Recalculates the sharpness preview; earlier calculations are discarded (only the last value counts). */
+    /**
+     * Recalculates the sharpness preview. A single worker computes one preview at a time and then picks up
+     * the latest value, so moving the wheel quickly never piles up computations and their memory.
+     */
     private fun scheduleSharpnessPreview() {
         // A running animation sharpens every frame it shows.
         if (isPlaying) return
         val source = loaded?.bitmap ?: return
-        val amount = _state.value.filters.sharpness
-        sharpenJob?.cancel()
+        sharpnessAmount.value = _state.value.filters.sharpness
+        if (sharpenJob?.isActive == true) return
         sharpenJob =
             viewModelScope.launch {
-                val result = sharpened(source, amount)
-                _state.update { it.copy(image = result.asImageBitmap()) }
+                sharpnessAmount.collect { amount ->
+                    val result = sharpened(source, amount) ?: return@collect
+                    _state.update { it.copy(image = result.asImageBitmap()) }
+                }
             }
     }
 
-    /** Returns a sharpened copy, or [source] itself for an amount of 0. */
+    /**
+     * Returns a sharpened copy, or [source] itself for an amount of 0. Returns `null` if the memory is not
+     * sufficient: the preview is optional, so the screen keeps the picture it has.
+     */
     private suspend fun sharpened(
         source: Bitmap,
         amount: Float,
-    ): Bitmap {
+    ): Bitmap? {
         if (amount == 0f) return source
         return withContext(computeDispatcher) {
-            val pixels = IntArray(source.width * source.height)
-            source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
-            val result = SharpnessFilter.apply(pixels, source.width, source.height, amount)
-            Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888).also {
-                it.setPixels(result, 0, source.width, 0, 0, source.width, source.height)
+            try {
+                val pixels = IntArray(source.width * source.height)
+                source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
+                val result = sharpener.apply(pixels, source.width, source.height, amount) { ensureActive() }
+                Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888).also {
+                    it.setPixels(result, 0, source.width, 0, 0, source.width, source.height)
+                }
+            } catch (error: OutOfMemoryError) {
+                Log.w(TAG, "No sharpness preview", error)
+                null
             }
         }
     }
@@ -435,6 +456,7 @@ internal class UCropViewModel(
 
     /** Constants of the controls. */
     companion object {
+        private const val TAG = "UCropViewModel"
         const val DEFAULT_ASPECT_INDEX: Int = 2
         const val MISSING_URI_MESSAGE: String = "Both input and output Uri must be specified"
         const val FRAME_MILLIS: Long = 16
