@@ -273,6 +273,21 @@ class UCropViewModelTest {
         }
 
     @Test
+    fun `a new size stops a running animation and adjusts the image`() =
+        runTest(mainRule.dispatcher) {
+            val vm = loaded()
+            vm.onTransform(Offset(200f, 200f), Offset(120f, 0f), 1f, 0f)
+            vm.onInteractionEnd()
+            advanceTimeBy(40)
+            vm.onViewportChanged(900, 300)
+            val resized = vm.current
+            assertEquals(FRect(150f, 0f, 750f, 300f), resized.cropRect)
+            advanceUntilIdle()
+            assertEquals(resized.transform, vm.current.transform)
+            assertEquals(150f, vm.current.transform.tx, 0.1f)
+        }
+
+    @Test
     fun `double tap zooms animated and fits afterwards`() =
         runTest(mainRule.dispatcher) {
             val vm = loaded()
