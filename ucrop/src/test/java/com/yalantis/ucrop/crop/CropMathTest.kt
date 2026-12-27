@@ -75,4 +75,10 @@ class CropMathTest {
         val rect = FRect(0f, 0f, 100f, 100f)
         assertFalse(CropMath.shouldCrop(100, 100, rect, FRect(1f, 1f, 99f, 99f), 0f, hasMaxSize = false, hasFilters = false))
     }
+
+    @Test
+    fun `cropArea keeps a square frame square despite rounding differences`() {
+        val area = CropMath.cropArea(1332, 2000, FRect(0f, 0f, 1079.9999f, 1080f), FRect(0f, 0f, 1080.0005f, 1621.6f))
+        assertEquals(area.width, area.height)
+    }
 }

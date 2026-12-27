@@ -28,10 +28,6 @@ android {
         debug {
             enableUnitTestCoverage = true
         }
-        release {
-            isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-consumer-rules.pro")
-        }
     }
 
     compileOptions {
@@ -79,16 +75,17 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.activity.compose)
+    compileOnly(libs.androidx.compose.ui.tooling.preview)
+    // api: types of these libraries are part of the public API (UCropActivity, UCropFragment, UCropHttpClientStore).
+    api(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.fragment.ktx)
+    api(libs.androidx.fragment.ktx)
     implementation(libs.androidx.exifinterface)
-    implementation(libs.okhttp)
+    api(libs.okhttp)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

@@ -301,4 +301,14 @@ class BitmapCropperTest {
             assertThrows(IllegalArgumentException::class.java) { kotlinx.coroutines.runBlocking { cropper.crop(recycled, state(FRect(0f, 0f, 1f, 1f)), parameters(input, output())) } }
             assertThrows(IllegalArgumentException::class.java) { kotlinx.coroutines.runBlocking { cropper.crop(bitmap, state(FRect(0f, 0f, 1f, 1f), FRect.EMPTY), parameters(input, output())) } }
         }
+
+    @Test
+    fun `saving leaves no temporary file behind`() =
+        runTest {
+            val (bitmap, input) = source()
+            cropper.crop(bitmap, state(FRect(100f, 50f, 300f, 150f)), parameters(input, output()))
+            val (frame, gif) = gifSource()
+            cropper.crop(frame, state(FRect(0f, 0f, 20f, 20f), gifImage), parameters(gif, output("result.gif"), keepGif = true))
+            assertTrue(context.cacheDir.listFiles().orEmpty().none { it.name.startsWith("ucrop_") })
+        }
 }

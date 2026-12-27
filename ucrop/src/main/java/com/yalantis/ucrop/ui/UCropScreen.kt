@@ -1,13 +1,19 @@
 package com.yalantis.ucrop.ui
 
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yalantis.ucrop.options.UCropOptions
 import com.yalantis.ucrop.state.UCropOutcome
@@ -54,7 +60,51 @@ internal fun UCropScreen(
             )
         }
     LaunchedEffect(state.outcome) { state.outcome?.let(onOutcome) }
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+    ReleasePreviewsInBackground(viewModel)
+    MaterialTheme(colorScheme = rememberColorScheme()) {
         UCropContent(state, options, actions, showToolbar, modifier)
     }
 }
+
+/**
+ * Light or dark colors of the system. The instance is remembered because a new color scheme recomposes
+ * everything that reads a color, which would be the whole screen with every gesture frame.
+ */
+@Composable
+internal fun rememberColorScheme(): ColorScheme {
+    val dark = isSystemInDarkTheme()
+    return remember(dark) { if (dark) darkColorScheme() else lightColorScheme() }
+}
+
+/** Frees the preview frames when the app goes into the background and rebuilds them on return. */
+@Composable
+private fun ReleasePreviewsInBackground(viewModel: UCropViewModel) {
+    val context = LocalContext.current.applicationContext
+    DisposableEffect(context, viewModel) {
+        val callbacks = trimMemoryCallbacks(viewModel::releasePreviewMemory)
+        context.registerComponentCallbacks(callbacks)
+        onDispose { context.unregisterComponentCallbacks(callbacks) }
+    }
+    LifecycleStartEffect(viewModel) {
+        viewModel.restorePreviewMemory()
+        onStopOrDispose {}
+    }
+}
+
+/**
+ * Calls [release] once the UI is hidden or the system asks for memory in the background. Rotating the
+ * device does not report this, so the frames survive configuration changes.
+ *
+ * @param release frees memory that can be created again
+ */
+internal fun trimMemoryCallbacks(release: () -> Unit): ComponentCallbacks2 =
+    object : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) release()
+        }
+
+        override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() = Unit
+    }

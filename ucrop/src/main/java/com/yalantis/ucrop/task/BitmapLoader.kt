@@ -26,15 +26,17 @@ import kotlin.coroutines.coroutineContext
  * Loads an image as a [Bitmap].
  *
  * Sources with `content` or `http(s)` scheme are first copied into the destination file and then read from
- * this local copy. `inSampleSize` depends on the requested size and is doubled when memory runs out.
- * An existing EXIF orientation is applied.
+ * this local copy. `inSampleSize` depends on the requested size and is doubled when memory runs out while
+ * decoding or while applying an existing EXIF orientation.
  *
  * @property context context for the ContentResolver
  * @property ioDispatcher dispatcher for I/O, replaceable in tests
+ * @property transform applies the EXIF orientation, replaceable in tests
  */
 internal class BitmapLoader(
     private val context: Context,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val transform: (Bitmap, Matrix) -> Bitmap = BitmapLoadUtils::transformBitmap,
 ) : ImageSource {
     override suspend fun load(
         input: Uri,
@@ -50,31 +52,6 @@ internal class BitmapLoader(
                     inJustDecodeBounds = false
                 }
 
-            var decoded: Bitmap? = null
-            var success = false
-            while (!success) {
-                coroutineContext.ensureActive()
-                try {
-                    context.contentResolver.openInputStream(workingUri).use { stream ->
-                        decoded = BitmapFactory.decodeStream(stream, null, options)
-                    }
-                    if (options.outWidth == -1 || options.outHeight == -1) {
-                        throw IllegalArgumentException("Bounds for bitmap could not be retrieved from the Uri: [$workingUri]")
-                    }
-                    if (exceedsMemoryBudget(decoded)) {
-                        options.inSampleSize *= 2
-                        continue
-                    }
-                    success = true
-                } catch (error: OutOfMemoryError) {
-                    Log.e(TAG, "decodeBitmap: BitmapFactory.decodeStream: ", error)
-                    options.inSampleSize *= 2
-                } catch (e: IOException) {
-                    throw IllegalArgumentException("Bitmap could not be decoded from the Uri: [$workingUri]", e)
-                }
-            }
-            val bitmap = decoded ?: throw IllegalArgumentException("Bitmap could not be decoded from the Uri: [$workingUri]")
-
             val exifOrientation = ExifUtils.readOrientation(context, workingUri)
             val exifDegrees = BitmapLoadUtils.exifToDegrees(exifOrientation)
             val exifTranslation = BitmapLoadUtils.exifToTranslation(exifOrientation)
@@ -83,9 +60,45 @@ internal class BitmapLoader(
                     if (exifDegrees != 0) preRotate(exifDegrees.toFloat())
                     if (exifTranslation != 1) postScale(exifTranslation.toFloat(), 1f)
                 }
-            val oriented = if (matrix.isIdentity) bitmap else BitmapLoadUtils.transformBitmap(bitmap, matrix)
+            val oriented = decodeUpright(workingUri, options, matrix)
             LoadedImage(oriented, ExifInfo(exifOrientation, exifDegrees, exifTranslation), workingUri, output)
         }
+
+    /** Decodes and orients the picture, halving its size until it fits into the memory. */
+    private suspend fun decodeUpright(
+        uri: Uri,
+        options: BitmapFactory.Options,
+        matrix: Matrix,
+    ): Bitmap {
+        while (true) {
+            coroutineContext.ensureActive()
+            var decoded: Bitmap? = null
+            try {
+                decoded = decode(uri, options)
+                if (decoded.byteCount <= MAX_BITMAP_BYTES) return transform(decoded, matrix)
+                decoded.recycle()
+            } catch (error: OutOfMemoryError) {
+                decoded?.recycle()
+                if (options.inSampleSize >= MAX_SAMPLE_SIZE) throw error
+                Log.e(TAG, "Not enough memory, decoding a smaller picture", error)
+            }
+            options.inSampleSize *= 2
+        }
+    }
+
+    private fun decode(
+        uri: Uri,
+        options: BitmapFactory.Options,
+    ): Bitmap {
+        val decoded =
+            try {
+                context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, options) }
+            } catch (e: IOException) {
+                throw IllegalArgumentException("Bitmap could not be decoded from the Uri: [$uri]", e)
+            }
+        require(options.outWidth != -1 && options.outHeight != -1) { "Bounds for bitmap could not be retrieved from the Uri: [$uri]" }
+        return requireNotNull(decoded) { "Bitmap could not be decoded from the Uri: [$uri]" }
+    }
 
     /**
      * Provides a local file and returns its Uri.
@@ -140,10 +153,9 @@ internal class BitmapLoader(
             FileOutputStream(File(requireNotNull(output.path) { "Output Uri has no path" }))
         }
 
-    private fun exceedsMemoryBudget(bitmap: Bitmap?): Boolean = (bitmap?.byteCount ?: 0) > MAX_BITMAP_BYTES
-
     companion object {
         private const val TAG = "BitmapLoader"
         private const val MAX_BITMAP_BYTES = 100 * 1024 * 1024
+        private const val MAX_SAMPLE_SIZE = 64
     }
 }
