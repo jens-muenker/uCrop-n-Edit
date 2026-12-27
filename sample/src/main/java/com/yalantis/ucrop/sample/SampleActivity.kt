@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.view.View
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -71,6 +70,8 @@ class SampleActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // After recreation or process death the FragmentManager has already restored an open crop fragment.
+        fragment = supportFragmentManager.findFragmentById(R.id.crop_fragment_container) as? UCropFragment
         setContent {
             MaterialTheme {
                 val current = fragment
@@ -90,8 +91,8 @@ class SampleActivity :
                         AndroidView(
                             factory = { context ->
                                 FragmentContainerView(context).apply {
-                                    id = View.generateViewId()
-                                    post { supportFragmentManager.beginTransaction().replace(id, current, UCropFragment.TAG).commitAllowingStateLoss() }
+                                    id = R.id.crop_fragment_container
+                                    post { showFragment(current) }
                                 }
                             },
                             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -99,6 +100,22 @@ class SampleActivity :
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Puts the crop fragment into its container. A restored fragment created its view before Compose had built the
+     * container, so it is detached and attached again, which creates a new view inside the container.
+     */
+    private fun showFragment(target: UCropFragment) {
+        if (target.isAdded) {
+            supportFragmentManager.beginTransaction().detach(target).commitNowAllowingStateLoss()
+            supportFragmentManager.beginTransaction().attach(target).commitAllowingStateLoss()
+        } else {
+            supportFragmentManager
+                .beginTransaction()
+                .replace(R.id.crop_fragment_container, target, UCropFragment.TAG)
+                .commitAllowingStateLoss()
         }
     }
 

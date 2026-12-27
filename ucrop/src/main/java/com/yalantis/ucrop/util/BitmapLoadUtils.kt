@@ -28,29 +28,18 @@ internal object BitmapLoadUtils {
     private const val TAG = "BitmapLoadUtils"
     private const val CONTENT_SCHEME: String = "content"
 
+    /**
+     * Applies a matrix and releases the source if a new bitmap was created. Running out of memory is left to
+     * the caller, which can decode a smaller picture instead of showing a wrongly oriented one.
+     */
     fun transformBitmap(
         bitmap: Bitmap,
         transformMatrix: Matrix,
     ): Bitmap {
-        var bitmap = bitmap
-        try {
-            val converted =
-                Bitmap.createBitmap(
-                    bitmap,
-                    0,
-                    0,
-                    bitmap.width,
-                    bitmap.height,
-                    transformMatrix,
-                    true,
-                )
-            if (!bitmap.sameAs(converted)) {
-                bitmap = converted
-            }
-        } catch (error: OutOfMemoryError) {
-            Log.e(TAG, "transformBitmap: ", error)
-        }
-        return bitmap
+        if (transformMatrix.isIdentity) return bitmap
+        val converted = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, transformMatrix, true)
+        if (converted !== bitmap) bitmap.recycle()
+        return converted
     }
 
     fun decodeDimensions(
