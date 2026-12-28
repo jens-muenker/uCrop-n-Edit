@@ -110,7 +110,7 @@ internal class CropEngine(
         }
         if (sizeChanged) moveFrameWithImage(fitRect(width, height, targetAspectRatio))
         calculateImageScaleBounds()
-        // The frame is rounded to whole pixels and may exceed the image by a fraction of a pixel.
+        // Covers the frame again if the size changed while the image did not fill it, e.g. during an animation.
         computeWrapPlan()?.let { applyWrapPlan(it) }
     }
 
@@ -314,7 +314,7 @@ internal class CropEngine(
      * Summarizes the state for cropping.
      */
     fun toImageState(): com.yalantis.ucrop.model.ImageState =
-        com.yalantis.ucrop.model.ImageState(cropRect, FRect.boundsOf(imageCorners), currentScale, currentAngle)
+        com.yalantis.ucrop.model.ImageState(cropRect, FRect.exactBoundsOf(imageCorners), currentScale, currentAngle)
 
     /**
      * Calculates how far the image reaches into the frame: first un-rotate image and frame, then take the
@@ -381,6 +381,9 @@ internal class CropEngine(
         /**
          * Calculates the largest frame with the given aspect ratio that fits centered into the area.
          *
+         * The frame is not rounded to whole screen pixels: the image covering it keeps its exact size, and
+         * a shorter frame would cut source pixels off when cropping.
+         *
          * @param width width of the area
          * @param height height of the area
          * @param ratio width / height of the frame
@@ -390,14 +393,14 @@ internal class CropEngine(
             height: Int,
             ratio: Float,
         ): FRect {
-            val fitHeight = (width / ratio).toInt()
+            val fitHeight = width / ratio
             return if (fitHeight > height) {
-                val w = (height * ratio).toInt()
-                val halfDiff = (width - w) / 2
-                FRect(halfDiff.toFloat(), 0f, (w + halfDiff).toFloat(), height.toFloat())
+                val fitWidth = height * ratio
+                val left = (width - fitWidth) / 2f
+                FRect(left, 0f, left + fitWidth, height.toFloat())
             } else {
-                val halfDiff = (height - fitHeight) / 2
-                FRect(0f, halfDiff.toFloat(), width.toFloat(), (fitHeight + halfDiff).toFloat())
+                val top = (height - fitHeight) / 2f
+                FRect(0f, top, width.toFloat(), top + fitHeight)
             }
         }
 

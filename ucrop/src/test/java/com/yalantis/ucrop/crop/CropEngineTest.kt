@@ -261,6 +261,30 @@ class CropEngineTest {
     }
 
     @Test
+    fun `cropping the untouched image returns every source pixel`() {
+        // In the first two areas the fitted frame ends on a fraction of a pixel (measured on a landscape phone),
+        // in the last one the rounded image bounds differ from the real ones.
+        listOf(Triple(3000, 4000, 1252 to 859), Triple(4000, 3000, 859 to 1252), Triple(3000, 4000, 300 to 333)).forEach { (width, height, area) ->
+            val e = CropEngine(width.toFloat(), height.toFloat())
+            e.layout(area.first, area.second)
+            val state = e.toImageState()
+            assertEquals(CropArea(0, 0, width, height), CropMath.cropArea(width, height, state.cropRect, state.currentImageRect))
+        }
+    }
+
+    @Test
+    fun `a square crop stays square when the frame ends on a fraction of a pixel`() {
+        val e = CropEngine(3000f, 4000f)
+        e.layout(1252, 859)
+        e.setAspectRatio(1f)
+        e.computeWrapPlan(force = true)?.let { e.applyWrapPlan(it) }
+        val state = e.toImageState()
+        val area = CropMath.cropArea(3000, 4000, state.cropRect, state.currentImageRect)
+        assertEquals(3000, area.width)
+        assertEquals(3000, area.height)
+    }
+
+    @Test
     fun `rectSidesFromCorners returns width and height`() {
         val sides = CropEngine.rectSidesFromCorners(FRect(0f, 0f, 30f, 40f).corners())
         assertEquals(30f, sides[0], delta)
