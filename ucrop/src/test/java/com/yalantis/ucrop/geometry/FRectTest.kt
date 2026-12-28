@@ -61,6 +61,12 @@ class FRectTest {
     }
 
     @Test
+    fun `exactBoundsOf encloses points without rounding`() {
+        val bounds = FRect.exactBoundsOf(floatArrayOf(1.04f, 2f, 5f, 0.96f, 3f, 8.26f))
+        assertEquals(FRect(1.04f, 0.96f, 5f, 8.26f), bounds)
+    }
+
+    @Test
     fun `boundsOf without points is empty`() {
         assertEquals(FRect.EMPTY, FRect.boundsOf(floatArrayOf()))
     }

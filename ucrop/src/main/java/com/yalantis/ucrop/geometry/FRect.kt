@@ -101,6 +101,20 @@ internal data class FRect(
          * @return bounding rectangle, [EMPTY] for an empty list
          */
         fun boundsOf(points: FloatArray): FRect {
+            val exact = exactBoundsOf(points)
+            return FRect(roundToTenth(exact.left), roundToTenth(exact.top), roundToTenth(exact.right), roundToTenth(exact.bottom))
+        }
+
+        /**
+         * Builds the smallest rectangle around a list of points without rounding.
+         *
+         * Needed where the size is converted back into image pixels: there a tenth of a screen pixel can
+         * already be a whole source pixel.
+         *
+         * @param points point list as `[x0, y0, x1, y1, ...]`
+         * @return bounding rectangle, [EMPTY] for an empty list
+         */
+        fun exactBoundsOf(points: FloatArray): FRect {
             if (points.size < 2) return EMPTY
             var l = Float.POSITIVE_INFINITY
             var t = Float.POSITIVE_INFINITY
@@ -108,8 +122,8 @@ internal data class FRect(
             var b = Float.NEGATIVE_INFINITY
             var i = 1
             while (i < points.size) {
-                val x = Math.round(points[i - 1] * 10) / 10f
-                val y = Math.round(points[i] * 10) / 10f
+                val x = points[i - 1]
+                val y = points[i]
                 l = min(l, x)
                 t = min(t, y)
                 r = max(r, x)
@@ -118,5 +132,13 @@ internal data class FRect(
             }
             return FRect(l, t, r, b)
         }
+
+        /**
+         * Rounds a coordinate to one decimal place.
+         *
+         * @param value the coordinate
+         * @return the rounded coordinate
+         */
+        private fun roundToTenth(value: Float): Float = Math.round(value * 10) / 10f
     }
 }
