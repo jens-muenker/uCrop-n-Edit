@@ -2,6 +2,11 @@
 
 All changes of this project are listed in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [6.0.1] - 2026-12-28
+
+### Fixed
+- Cropping the whole image could return a picture one or more pixels smaller than the source, for example 2999 x 4000 instead of 3000 x 4000 in landscape (#77)
+
 ## [6.0.0] - 2026-12-28
 
 ### Changed (breaking)
