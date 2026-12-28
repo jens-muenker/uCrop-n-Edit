@@ -13,6 +13,7 @@ import com.yalantis.ucrop.FakeImageCropper
 import com.yalantis.ucrop.FakeImageSource
 import com.yalantis.ucrop.MainDispatcherRule
 import com.yalantis.ucrop.UCropActivity
+import com.yalantis.ucrop.filter.Sharpener
 import com.yalantis.ucrop.geometry.FRect
 import com.yalantis.ucrop.model.AspectRatio
 import com.yalantis.ucrop.options.UCropOptions
@@ -272,6 +273,21 @@ class UCropViewModelTest {
         }
 
     @Test
+    fun `a new size stops a running animation and adjusts the image`() =
+        runTest(mainRule.dispatcher) {
+            val vm = loaded()
+            vm.onTransform(Offset(200f, 200f), Offset(120f, 0f), 1f, 0f)
+            vm.onInteractionEnd()
+            advanceTimeBy(40)
+            vm.onViewportChanged(900, 300)
+            val resized = vm.current
+            assertEquals(FRect(150f, 0f, 750f, 300f), resized.cropRect)
+            advanceUntilIdle()
+            assertEquals(resized.transform, vm.current.transform)
+            assertEquals(150f, vm.current.transform.tx, 0.1f)
+        }
+
+    @Test
     fun `double tap zooms animated and fits afterwards`() =
         runTest(mainRule.dispatcher) {
             val vm = loaded()
@@ -339,6 +355,66 @@ class UCropViewModelTest {
             vm.onWheelScroll(ControlTab.Sharpness, -400f)
             advanceUntilIdle()
             assertEquals(0f, vm.current.filters.sharpness, 1e-3f)
+        }
+
+    /** Loaded screen whose sharpness preview records the requested strengths. */
+    private fun loadedWithSharpener(
+        amounts: MutableList<Float>,
+        compute: (UCropViewModel) -> Unit = {},
+    ): UCropViewModel {
+        lateinit var vm: UCropViewModel
+        val sharpener =
+            Sharpener { pixels, _, _, amount, checkpoint ->
+                amounts += amount
+                checkpoint()
+                compute(vm)
+                pixels.copyOf()
+            }
+        vm = UCropViewModel(options(), FakeImageSource(), FakeImageCropper(), { 1024 }, defaults, mainRule.dispatcher, sharpener = sharpener)
+        mainRule.dispatcher.scheduler.advanceUntilIdle()
+        vm.onViewportChanged(400, 400)
+        return vm
+    }
+
+    @Test
+    fun `quick wheel movements lead to one sharpness computation of the latest value`() =
+        runTest(mainRule.dispatcher) {
+            val amounts = mutableListOf<Float>()
+            val vm = loadedWithSharpener(amounts)
+            repeat(10) { vm.onWheelScroll(ControlTab.Sharpness, 40f) }
+            advanceUntilIdle()
+            assertEquals(listOf(vm.current.filters.sharpness), amounts)
+        }
+
+    @Test
+    fun `a value set during a computation is computed afterwards`() =
+        runTest(mainRule.dispatcher) {
+            val amounts = mutableListOf<Float>()
+            val vm =
+                loadedWithSharpener(amounts) { screen ->
+                    if (amounts.size == 1) repeat(3) { screen.onWheelScroll(ControlTab.Sharpness, 40f) }
+                }
+            vm.onWheelScroll(ControlTab.Sharpness, 40f)
+            advanceUntilIdle()
+            assertEquals(2, amounts.size)
+            assertEquals(vm.current.filters.sharpness, amounts.last())
+        }
+
+    @Test
+    fun `running out of memory in the sharpness preview keeps the picture`() =
+        runTest(mainRule.dispatcher) {
+            val amounts = mutableListOf<Float>()
+            val vm = loadedWithSharpener(amounts) { if (amounts.size == 1) throw OutOfMemoryError("test") }
+            val before = vm.current.image
+            vm.onWheelScroll(ControlTab.Sharpness, 40f)
+            advanceUntilIdle()
+            assertSame(before, vm.current.image)
+            assertNull(vm.current.outcome)
+
+            vm.onWheelScroll(ControlTab.Sharpness, 40f)
+            advanceUntilIdle()
+            assertEquals(2, amounts.size)
+            assertTrue(before !== vm.current.image)
         }
 
     @Test
@@ -427,4 +503,43 @@ class UCropViewModelTest {
         assertTrue(UCropUiState.allowsRotate(UCropActivity.ROTATE) && UCropUiState.allowsRotate(UCropActivity.ALL))
         assertFalse(UCropUiState.allowsRotate(UCropActivity.NONE))
     }
+
+    @Test
+    fun `preview frames are released in the background and rebuilt on return`() =
+        runTest(mainRule.dispatcher) {
+            var loads = 0
+            val gif = GifSettings(keepAnimation = true, previewAnimated = true)
+            val source = FakeImageSource()
+            val vm =
+                UCropViewModel(options { it.copy(gif = gif) }, source, FakeImageCropper(), { 1024 }, defaults, mainRule.dispatcher) { _, _ ->
+                    loads++
+                    previewFrames
+                }
+            val shown = { vm.state.value.image?.asAndroidBitmap() }
+            val observer = launch { vm.state.collect {} }
+            advanceTimeBy(50)
+            assertSame(previewFrames[0].bitmap, shown())
+            vm.releasePreviewMemory()
+            advanceTimeBy(500)
+            assertTrue(previewFrames.none { it.bitmap === shown() })
+            assertNotNull(shown())
+            vm.restorePreviewMemory()
+            vm.restorePreviewMemory()
+            advanceTimeBy(50)
+            assertSame(previewFrames[0].bitmap, shown())
+            assertEquals(2, loads)
+            observer.cancel()
+            vm.releasePreviewMemory()
+        }
+
+    @Test
+    fun `no preview is loaded while the app is in the background`() =
+        runTest(mainRule.dispatcher) {
+            val vm = animatedViewModel(GifSettings(keepAnimation = true, previewAnimated = true))
+            vm.releasePreviewMemory()
+            val observer = launch { vm.state.collect {} }
+            advanceUntilIdle()
+            assertTrue(previewFrames.none { it.bitmap === vm.state.value.image?.asAndroidBitmap() })
+            observer.cancel()
+        }
 }

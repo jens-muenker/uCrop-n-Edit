@@ -26,8 +26,9 @@ import com.yalantis.ucrop.util.ExifUtils
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 
 /**
  * Cuts out the part of the image enclosed by the frame and saves it.
@@ -77,13 +78,13 @@ internal class BitmapCropper(
 
             if (animation != null) {
                 if (oriented !== viewBitmap) oriented.recycle()
-                val encoded =
-                    animation.transform { frame ->
+                writeThroughTempFile(parameters.outputUri) { target ->
+                    animation.transform(target) { frame ->
                         // Frames are brought to the size of the display bitmap, which may be downsampled.
                         val shown = replace(frame, viewBitmap, frame.scale(viewBitmap.width, viewBitmap.height))
                         cut(orient(shown, viewBitmap, resizeFactor, state.currentAngle), viewBitmap, area, parameters.filters)
                     }
-                write(encoded, parameters.outputUri)
+                }
             } else {
                 save(cut(oriented, viewBitmap, area, parameters.filters), viewBitmap, parameters)
                 if (parameters.compressFormat == Bitmap.CompressFormat.JPEG) copyExif(parameters, area.width, area.height)
@@ -184,20 +185,32 @@ internal class BitmapCropper(
         parameters: CropParameters,
     ) {
         try {
-            val encoded = ByteArrayOutputStream().also { bitmap.compress(parameters.compressFormat, parameters.compressQuality, it) }
-            write(encoded.toByteArray(), parameters.outputUri)
+            writeThroughTempFile(parameters.outputUri) { target ->
+                if (!bitmap.compress(parameters.compressFormat, parameters.compressQuality, target)) {
+                    throw IOException("Bitmap could not be encoded")
+                }
+            }
         } finally {
             if (bitmap !== keep) bitmap.recycle()
         }
     }
 
-    /** Replaces the content of the destination; encoding happens before, because it may be the source file. */
-    private fun write(
-        data: ByteArray,
+    /**
+     * Encodes into a temporary file and then replaces the content of the destination. The destination may be
+     * the source file and stays intact if encoding fails, and the result never has to fit into the memory.
+     */
+    private inline fun writeThroughTempFile(
         output: Uri,
+        encode: (OutputStream) -> Unit,
     ) {
-        val stream = context.contentResolver.openOutputStream(output, "wt") ?: throw IOException("OutputStream for given output Uri is null")
-        stream.use { it.write(data) }
+        val temp = File.createTempFile(TEMP_PREFIX, null, context.cacheDir)
+        try {
+            temp.outputStream().buffered().use { encode(it) }
+            val stream = context.contentResolver.openOutputStream(output, "wt") ?: throw IOException("OutputStream for given output Uri is null")
+            stream.use { target -> temp.inputStream().use { it.copyTo(target) } }
+        } finally {
+            temp.delete()
+        }
     }
 
     private fun copyExif(
@@ -218,5 +231,6 @@ internal class BitmapCropper(
 
     private companion object {
         const val TAG = "BitmapCropper"
+        const val TEMP_PREFIX = "ucrop_"
     }
 }

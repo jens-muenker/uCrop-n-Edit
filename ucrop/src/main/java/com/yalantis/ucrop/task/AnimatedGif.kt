@@ -12,6 +12,7 @@ import kotlinx.coroutines.ensureActive
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
 
@@ -61,23 +62,24 @@ internal class AnimatedGif private constructor(
      *
      * @param transform turns a frame into the edited bitmap; takes ownership of its argument. All results
      * must have the same size.
-     * @return the new file
-     * @throws IOException if a frame is damaged
+     * @param output receives the new file, not closed
+     * @throws IOException if a frame is damaged or the file cannot be written
      */
-    suspend fun transform(transform: (Bitmap) -> Bitmap): ByteArray {
-        val result = ByteArrayOutputStream()
+    suspend fun transform(
+        output: OutputStream,
+        transform: (Bitmap) -> Bitmap,
+    ) {
         var encoder: GifEncoder? = null
         forEachFrame { source, delay ->
             val edited = transform(source)
             val pixels = IntArray(edited.width * edited.height)
             edited.getPixels(pixels, 0, edited.width, 0, 0, edited.width, edited.height)
-            val target = encoder ?: GifEncoder(result, edited.width, edited.height, loopCount(), settings.colors).also { encoder = it }
+            val target = encoder ?: GifEncoder(output, edited.width, edited.height, loopCount(), settings.colors).also { encoder = it }
             target.addFrame(GifFrame(pixels, edited.width, edited.height, delay))
             edited.recycle()
             true
         }
         checkNotNull(encoder) { "GIF without frames" }.finish()
-        return result.toByteArray()
     }
 
     /** Loop count of the result, `null` to play once. */
@@ -97,11 +99,18 @@ internal class AnimatedGif private constructor(
         private const val MAX_DELAY = 0xFFFF
 
         /**
+         * Heap needed per canvas pixel while editing: up to four frames of the decoder (16 bytes) plus the
+         * edited frame and its encoding, with a margin for the rest of the app.
+         */
+        private const val HEAP_BYTES_PER_CANVAS_PIXEL = 24
+
+        /**
          * Opens a file if it is an animated GIF.
          *
          * @param context context for the ContentResolver
          * @param uri local file
          * @param settings limits and adjustments
+         * @param maxHeapBytes memory limit of the app, which bounds the canvas in addition to the settings
          * @return the animation, or `null` for other formats and GIFs with a single frame
          * @throws GifTooLargeException if the file or its canvas exceeds the limits
          * @throws IOException if the file cannot be read or is damaged
@@ -110,10 +119,12 @@ internal class AnimatedGif private constructor(
             context: Context,
             uri: Uri,
             settings: GifSettings,
+            maxHeapBytes: Long = Runtime.getRuntime().maxMemory(),
         ): AnimatedGif? {
             val stream = context.contentResolver.openInputStream(uri) ?: throw IOException("InputStream for given input Uri is null")
             val data = stream.use { read(it, settings.maxFileBytes) } ?: return null
-            val decoder = GifDecoder(data, settings.maxCanvasPixels)
+            val maxPixels = minOf(settings.maxCanvasPixels.toLong(), maxHeapBytes / HEAP_BYTES_PER_CANVAS_PIXEL).toInt()
+            val decoder = GifDecoder(data, maxPixels)
             val first = decoder.nextFrame() ?: return null
             val second = decoder.nextFrame() ?: return null
             return AnimatedGif(decoder, ArrayDeque(listOf(first, second)), settings)

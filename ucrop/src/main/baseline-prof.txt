@@ -1,0 +1,3 @@
+# Compiles the library ahead of time, so that the crop screen opens without interpreting its code first.
+HSPLcom/yalantis/ucrop/**->**(**)**
+Lcom/yalantis/ucrop/**;

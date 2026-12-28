@@ -77,8 +77,8 @@ There are only two branches: `main` (release state) and `develop` (development).
 
 # Compatibility
 
-  * Library - Android 6.0+ (API 23), built with Java 21, AGP 9 and Gradle 9
-  * Sample - Android 6.0+ (API 23)
+  * Library - Android 7.0+ (API 24), built with Java 21, AGP 9 and Gradle 9
+  * Sample - Android 7.0+ (API 24)
 
 # Feedback and Contributions
 

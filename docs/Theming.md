@@ -25,6 +25,15 @@ For every element the library picks a color in this order:
 
 Crop frame, grid and dimmed area keep the same defaults in both themes because they sit on top of the photo.
 
+## Layouts
+
+| Available area | Controls |
+|----------------|----------|
+| Phone in portrait, small tablet | Toolbar at the top, control panel and tab bar at the bottom |
+| At least 480 dp wide and less than 480 dp high, or at least 840 dp wide | Tabs in a rail at the start, toolbar and controls in a panel at the end |
+
+The library chooses the layout by the size of its own area, so `UCropFragment` also adapts inside a part of the window. The colors apply to the same elements in both layouts: the tab bar color to the rail, the toolbar and control panel colors to the panel. In the side layout the status bar shows the background of the image area instead of the toolbar color. With `setHideBottomControls(true)` the toolbar always stays at the top.
+
 ## Setting colors
 
 ```kotlin
@@ -48,8 +57,8 @@ Pass resolved colors (`ContextCompat.getColor`), not resource ids. To make your 
 | `setToolbarColor(Int)` | toolbar background |
 | `setToolbarWidgetColor(Int)` | toolbar title and icons |
 | `setActiveControlsWidgetColor(Int)` | selected tab and indicator, wheel middle line, values, progress indicator |
-| `setWrapperControlsColor(Int)` | background of the area above the tab bar |
-| `setTabBarColor(Int)` | background of the tab bar |
+| `setWrapperControlsColor(Int)` | background of the area above the tab bar or of the side panel |
+| `setTabBarColor(Int)` | background of the tab bar or rail |
 | `setTabIconColor(Int)` | icons of the unselected tabs; derived from the tab bar color if not set |
 | `setRootViewBackgroundColor(Int)` | background behind the image |
 | `setLogoColor(Int)` | placeholder logo while the image loads |
@@ -57,7 +66,7 @@ Pass resolved colors (`ContextCompat.getColor`), not resource ids. To make your 
 | `setCropFrameColor(Int)` | crop frame |
 | `setCropGridColor(Int)`, `setCropGridCornerColor(Int)` | grid lines, corners in freestyle mode |
 
-`setStatusBarColor(Int)` is deprecated and has no effect on Android 15 and newer: the status bar is transparent and shows the toolbar color. The status bar icons switch between light and dark depending on the toolbar color.
+`setStatusBarColor(Int)` is deprecated and has no effect on Android 15 and newer: the status bar is transparent and shows the toolbar color, or the image area background in the side layout. The status bar icons switch between light and dark depending on that color.
 
 ## Choosing good color pairs
 
